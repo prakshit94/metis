@@ -31,12 +31,7 @@
     <!-- Favicon -->
     <link rel="icon" href="{{ $logoImage }}">
 
-    <!-- Preconnect to external domains -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-    <!-- Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    {{-- Inter is bundled by Vite so page loading never waits on Google Fonts. --}}
 
     <!-- Title -->
     <title>@yield('title', 'Dashboard') - Ecommerce Admin</title>
@@ -45,7 +40,7 @@
     <meta name="theme-color" content="#6366f1">
 
     <!-- PWA Manifest -->
-    <link rel="manifest" href="{{ asset('manifest.json') }}">
+    <link rel="manifest" href="{{ asset('manifest.json') }}?v={{ filemtime(public_path('manifest.json')) }}">
 
     <!-- Vite Assets -->
     {{-- Apply saved theme immediately to prevent flash --}}

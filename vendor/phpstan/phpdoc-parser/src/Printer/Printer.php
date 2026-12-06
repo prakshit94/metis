@@ -63,6 +63,7 @@ use PHPStan\PhpDocParser\Ast\Type\NullableTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\ObjectShapeItemNode;
 use PHPStan\PhpDocParser\Ast\Type\ObjectShapeNode;
 use PHPStan\PhpDocParser\Ast\Type\OffsetAccessTypeNode;
+use PHPStan\PhpDocParser\Ast\Type\TemplateDeclarationTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\ThisTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\TypeNode;
 use PHPStan\PhpDocParser\Ast\Type\UnionTypeNode;
@@ -124,6 +125,7 @@ final class Printer
 		GenericTypeNode::class . '->genericTypes' => ', ',
 		ConstExprArrayNode::class . '->items' => ', ',
 		MethodTagValueNode::class . '->parameters' => ', ',
+		TypeAliasTagValueNode::class . '->templateTypes' => ', ',
 		DoctrineArray::class . '->items' => ', ',
 		DoctrineAnnotation::class . '->arguments' => ', ',
 	];
@@ -419,8 +421,11 @@ final class Printer
 			);
 		}
 		if ($node instanceof TypeAliasTagValueNode) {
+			$templateTypes = $node->templateTypes !== []
+				? '<' . implode(', ', array_map(fn (TemplateTagValueNode $templateNode): string => $this->print($templateNode), $node->templateTypes)) . '>'
+				: '';
 			$type = $this->printType($node->type);
-			return trim("{$node->alias} {$type}");
+			return trim("{$node->alias}{$templateTypes} {$type}");
 		}
 		if ($node instanceof UsesTagValueNode) {
 			$type = $this->printType($node->type);
@@ -501,6 +506,9 @@ final class Printer
 		}
 		if ($node instanceof IdentifierTypeNode) {
 			return $node->name;
+		}
+		if ($node instanceof TemplateDeclarationTypeNode) {
+			return $node->name . ' of ' . $this->printType($node->bound);
 		}
 		if ($node instanceof NameNode) {
 			return $node->toCodeString();
@@ -977,6 +985,22 @@ final class Printer
 					continue;
 				}
 
+				if ($this->isRenamedTag($node, $subNodeName, $originalTokens, $startPos)) {
+					// the tag name is the first token of the tag; keep the format of the value
+					$result .= $subNode;
+					$pos = $startPos + 1;
+					continue;
+				}
+
+				if (
+					$node instanceof DoctrineAnnotation
+					&& $subNodeName === 'name'
+					&& $node->getAttribute(Attribute::ORIGINAL_NODE)->name !== $originalTokens->getContentBetween($startPos, $startPos + 1)
+				) {
+					// the tokens of the annotation of a Doctrine tag do not contain the name, the tag prints it
+					continue;
+				}
+
 				if (is_array($subNode) && is_array($origSubNode)) {
 					// Array subnode changed, we might be able to reconstruct it
 					$listResult = $this->printArrayFormatPreserving(
@@ -1051,6 +1075,20 @@ final class Printer
 		}
 
 		return $result . $originalTokens->getContentBetween($pos, $endPos + 1);
+	}
+
+	private function isRenamedTag(Node $node, string $subNodeName, TokenIterator $originalTokens, int $startPos): bool
+	{
+		if (!$node instanceof PhpDocTagNode || $subNodeName !== 'name') {
+			return false;
+		}
+
+		$originalNode = $node->getAttribute(Attribute::ORIGINAL_NODE);
+		if (!$originalNode instanceof PhpDocTagNode) {
+			return false;
+		}
+
+		return $originalTokens->getContentBetween($startPos, $startPos + 1) === $originalNode->name;
 	}
 
 	/**

@@ -3,7 +3,7 @@
     $brandLogo = $brandLogo ?? \App\Services\BrandLogo::resolve(\App\Models\SystemSetting::where('key', 'default_image_logo_png')->value('value'));
     $logoImage = $brandLogo['src'];
     $headerAvatarFallback = ($defaultAvatarUrl ?? '') ?: asset(Auth::user()?->gender === 'Male' ? 'assets/images/default_male.png' : (Auth::user()?->gender === 'Female' ? 'assets/images/default_female.png' : 'assets/images/default_avatar.jpeg'));
-    $headerPhoto = Auth::user()?->photo;
+    $headerPhoto = \App\Services\UserPhotoUrl::resolve(Auth::user()?->photo);
     $headerPhotoUrl = $headerPhoto ? (str_starts_with($headerPhoto, 'http') || str_starts_with($headerPhoto, '/') ? $headerPhoto : asset('storage/'.$headerPhoto)) : $headerAvatarFallback;
 @endphp
 <header class="admin-header border-bottom shadow-sm sticky-top" role="banner" style="z-index: 1040; min-height: 70px;">
@@ -211,11 +211,9 @@
                     ],
                     selectedIndex: -1,
                     get filteredItems() {
-                        if (!this.searchQuery) return [];
-                        return this.items.filter(item => 
-                            item.name.toLowerCase().includes(this.searchQuery.toLowerCase()) || 
-                            item.group.toLowerCase().includes(this.searchQuery.toLowerCase())
-                        );
+                        const query = this.searchQuery.trim().toLowerCase();
+                        if (!query) return [];
+                        return this.items.filter(item => item.name.toLowerCase().includes(query));
                     },
                     clearSearch() {
                         this.searchQuery = '';
@@ -541,7 +539,7 @@
                 'formatted_description' => $formattedDescription,
                 'plain_description' => \App\Http\Controllers\AuditLogController::plainActivityDescription($formattedDescription),
                 'causer_name' => $causer?->name ?? 'System',
-                'causer_photo' => $causer?->photo,
+                'causer_photo' => \App\Services\UserPhotoUrl::resolve($causer?->photo),
                 'time_ago' => $a->created_at?->diffForHumans() ?? '',
                 'is_read' => in_array($a->id, $initialReadIds, true),
             ];
@@ -988,7 +986,7 @@
                             aria-expanded="false"
                             aria-label="User menu">
                         <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center shadow-sm overflow-hidden" style="width: 38px; height: 38px;">
-                            <img data-profile-avatar data-profile-user-id="{{ Auth::id() }}" data-profile-photo="{{ Auth::user()?->photo ?? '' }}" data-profile-gender="{{ Auth::user()?->gender ?? '' }}" src="{{ $headerPhotoUrl }}" class="w-100 h-100 object-fit-cover" alt="User" onerror="if (window.ProfileImages) window.ProfileImages.handlePhotoError(event, {gender: this.dataset.profileGender});">
+                            <img data-profile-avatar data-profile-user-id="{{ Auth::id() }}" data-profile-photo="{{ $headerPhoto ?? '' }}" data-profile-gender="{{ Auth::user()?->gender ?? '' }}" src="{{ $headerPhotoUrl }}" class="w-100 h-100 object-fit-cover" alt="User" onerror="if (window.ProfileImages) window.ProfileImages.handlePhotoError(event, {gender: this.dataset.profileGender});">
                         </div>
                         <span class="d-none d-md-flex flex-column text-start ms-1 lh-1">
                             <span class="fw-bold text-body" style="font-size: 13px;">{{ Auth::user()?->name ?? 'User' }}</span>
@@ -1006,7 +1004,7 @@
                         
                         <li class="px-4 py-3 d-flex align-items-center gap-3 border-bottom mb-2">
                             <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center shadow-sm overflow-hidden" style="width: 48px; height: 48px;">
-                                <img data-profile-avatar data-profile-user-id="{{ Auth::id() }}" data-profile-photo="{{ Auth::user()?->photo ?? '' }}" data-profile-gender="{{ Auth::user()?->gender ?? '' }}" src="{{ $headerPhotoUrl }}" class="w-100 h-100 object-fit-cover" alt="User" onerror="if (window.ProfileImages) window.ProfileImages.handlePhotoError(event, {gender: this.dataset.profileGender});">
+                                <img data-profile-avatar data-profile-user-id="{{ Auth::id() }}" data-profile-photo="{{ $headerPhoto ?? '' }}" data-profile-gender="{{ Auth::user()?->gender ?? '' }}" src="{{ $headerPhotoUrl }}" class="w-100 h-100 object-fit-cover" alt="User" onerror="if (window.ProfileImages) window.ProfileImages.handlePhotoError(event, {gender: this.dataset.profileGender});">
                             </div>
                             <div style="min-width: 0;">
                                 <h6 class="mb-1 fw-bold text-body text-truncate">{{ Auth::user()?->name ?? 'User' }}</h6>

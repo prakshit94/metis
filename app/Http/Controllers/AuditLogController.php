@@ -223,7 +223,7 @@ class AuditLogController extends Controller implements HasMiddleware
                     'formatted_description' => $formattedDescription,
                     'plain_description'     => self::plainActivityDescription($formattedDescription),
                     'causer_name'           => $causerName,
-                    'causer_photo'          => $causer?->photo ?? null,
+                    'causer_photo'          => \App\Services\UserPhotoUrl::resolve($causer?->photo),
                     'time_ago'              => $a->created_at?->diffForHumans() ?? '',
                     'is_read'               => in_array($a->id, $readIds),
                 ];

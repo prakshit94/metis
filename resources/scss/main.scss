@@ -3,6 +3,15 @@
 // Main SCSS Entry Point
 // ==========================================================================
 
+// Self-host Inter (SIL Open Font License in resources/fonts/inter/OFL.txt).
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../fonts/inter/inter-latin-wght-normal.woff2') format('woff2');
+}
+
 // 1. Include Bootstrap functions first
 @import '~bootstrap/scss/functions';
 

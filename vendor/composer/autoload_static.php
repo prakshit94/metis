@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit53b5d56b3b7e3cbac1713e68c8850f6c
+class ComposerStaticInit7a4a11b60221c5ff6b49137f7c1995f7
 {
     public static $files = array (
         '6e3fae29631ef280660b3cdad06f25a8' => __DIR__ . '/..' . '/symfony/deprecation-contracts/function.php',
@@ -120,6 +120,7 @@ class ComposerStaticInit53b5d56b3b7e3cbac1713e68c8850f6c
             'Picqer\\Barcode\\' => 15,
             'PhpParser\\' => 10,
             'PhpOption\\' => 10,
+            'PhpOffice\\WMF\\' => 14,
             'PhpOffice\\PhpSpreadsheet\\' => 25,
             'PHPStan\\PhpDocParser\\' => 21,
         ),
@@ -428,6 +429,10 @@ class ComposerStaticInit53b5d56b3b7e3cbac1713e68c8850f6c
         array (
             0 => __DIR__ . '/..' . '/phpoption/phpoption/src/PhpOption',
         ),
+        'PhpOffice\\WMF\\' => 
+        array (
+            0 => __DIR__ . '/..' . '/phpoffice/wmf/src/WMF',
+        ),
         'PhpOffice\\PhpSpreadsheet\\' => 
         array (
             0 => __DIR__ . '/..' . '/phpoffice/phpspreadsheet/src/PhpSpreadsheet',
@@ -446,8 +451,8 @@ class ComposerStaticInit53b5d56b3b7e3cbac1713e68c8850f6c
         ),
         'Nette\\' => 
         array (
-            0 => __DIR__ . '/..' . '/nette/utils/src',
-            1 => __DIR__ . '/..' . '/nette/schema/src',
+            0 => __DIR__ . '/..' . '/nette/schema/src',
+            1 => __DIR__ . '/..' . '/nette/utils/src',
         ),
         'Monolog\\' => 
         array (
@@ -467,8 +472,8 @@ class ComposerStaticInit53b5d56b3b7e3cbac1713e68c8850f6c
         ),
         'League\\Uri\\' => 
         array (
-            0 => __DIR__ . '/..' . '/league/uri-interfaces',
-            1 => __DIR__ . '/..' . '/league/uri',
+            0 => __DIR__ . '/..' . '/league/uri',
+            1 => __DIR__ . '/..' . '/league/uri-interfaces',
         ),
         'League\\MimeTypeDetection\\' => 
         array (
@@ -642,6 +647,7 @@ class ComposerStaticInit53b5d56b3b7e3cbac1713e68c8850f6c
     );
 
     public static $classMap = array (
+        'App\\Casts\\PromotionIds' => __DIR__ . '/../..' . '/app/Casts/PromotionIds.php',
         'App\\Concerns\\LogsActivity' => __DIR__ . '/../..' . '/app/Concerns/LogsActivity.php',
         'App\\Console\\Commands\\AttendanceRolloverCommand' => __DIR__ . '/../..' . '/app/Console/Commands/AttendanceRolloverCommand.php',
         'App\\Console\\Commands\\PollIndiaPostTracking' => __DIR__ . '/../..' . '/app/Console/Commands/PollIndiaPostTracking.php',
@@ -662,6 +668,7 @@ class ComposerStaticInit53b5d56b3b7e3cbac1713e68c8850f6c
         'App\\Http\\Controllers\\Web\\Chat\\ChatController' => __DIR__ . '/../..' . '/app/Http/Controllers/Web/Chat/ChatController.php',
         'App\\Http\\Middleware\\EnsureUserIsActive' => __DIR__ . '/../..' . '/app/Http/Middleware/EnsureUserIsActive.php',
         'App\\Http\\Middleware\\PreventBackHistory' => __DIR__ . '/../..' . '/app/Http/Middleware/PreventBackHistory.php',
+        'App\\Http\\Middleware\\SelectWebSession' => __DIR__ . '/../..' . '/app/Http/Middleware/SelectWebSession.php',
         'App\\Http\\Middleware\\TeamContextMiddleware' => __DIR__ . '/../..' . '/app/Http/Middleware/TeamContextMiddleware.php',
         'App\\Http\\Requests\\Auth\\LoginRequest' => __DIR__ . '/../..' . '/app/Http/Requests/Auth/LoginRequest.php',
         'App\\Http\\Requests\\Permissions\\StorePermissionRequest' => __DIR__ . '/../..' . '/app/Http/Requests/Permissions/StorePermissionRequest.php',
@@ -719,6 +726,7 @@ class ComposerStaticInit53b5d56b3b7e3cbac1713e68c8850f6c
         'App\\Modules\\Catalog\\Models\\TaxRate' => __DIR__ . '/../..' . '/app/Modules/Catalog/Models/TaxRate.php',
         'App\\Modules\\Catalog\\Models\\UnitOfMeasure' => __DIR__ . '/../..' . '/app/Modules/Catalog/Models/UnitOfMeasure.php',
         'App\\Modules\\Catalog\\Models\\Warehouse' => __DIR__ . '/../..' . '/app/Modules/Catalog/Models/Warehouse.php',
+        'App\\Modules\\Catalog\\Services\\ProductMedia' => __DIR__ . '/../..' . '/app/Modules/Catalog/Services/ProductMedia.php',
         'App\\Modules\\Core\\Controllers\\Controller' => __DIR__ . '/../..' . '/app/Modules/Core/Controllers/Controller.php',
         'App\\Modules\\Core\\Controllers\\FileManagerController' => __DIR__ . '/../..' . '/app/Modules/Core/Controllers/FileManagerController.php',
         'App\\Modules\\Core\\Controllers\\PageController' => __DIR__ . '/../..' . '/app/Modules/Core/Controllers/PageController.php',
@@ -727,6 +735,7 @@ class ComposerStaticInit53b5d56b3b7e3cbac1713e68c8850f6c
         'App\\Modules\\Core\\Controllers\\VillageController' => __DIR__ . '/../..' . '/app/Modules/Core/Controllers/VillageController.php',
         'App\\Modules\\Core\\Models\\Village' => __DIR__ . '/../..' . '/app/Modules/Core/Models/Village.php',
         'App\\Modules\\Core\\Models\\VillageServiceMapping' => __DIR__ . '/../..' . '/app/Modules/Core/Models/VillageServiceMapping.php',
+        'App\\Modules\\Core\\Services\\DashboardOrderReport' => __DIR__ . '/../..' . '/app/Modules/Core/Services/DashboardOrderReport.php',
         'App\\Modules\\Customers\\Controllers\\CustomerAddressController' => __DIR__ . '/../..' . '/app/Modules/Customers/Controllers/CustomerAddressController.php',
         'App\\Modules\\Customers\\Controllers\\CustomerController' => __DIR__ . '/../..' . '/app/Modules/Customers/Controllers/CustomerController.php',
         'App\\Modules\\Customers\\Controllers\\CustomerSettingsController' => __DIR__ . '/../..' . '/app/Modules/Customers/Controllers/CustomerSettingsController.php',
@@ -832,6 +841,7 @@ class ComposerStaticInit53b5d56b3b7e3cbac1713e68c8850f6c
         'App\\Modules\\Users\\Models\\Team' => __DIR__ . '/../..' . '/app/Modules/Users/Models/Team.php',
         'App\\Modules\\Users\\Models\\User' => __DIR__ . '/../..' . '/app/Modules/Users/Models/User.php',
         'App\\Modules\\Users\\Services\\AutomaticCoRequest' => __DIR__ . '/../..' . '/app/Modules/Users/Services/AutomaticCoRequest.php',
+        'App\\Modules\\Users\\Services\\RosterImport' => __DIR__ . '/../..' . '/app/Modules/Users/Services/RosterImport.php',
         'App\\Notifications\\FinancialAlertNotification' => __DIR__ . '/../..' . '/app/Notifications/FinancialAlertNotification.php',
         'App\\Notifications\\LowStockNotification' => __DIR__ . '/../..' . '/app/Notifications/LowStockNotification.php',
         'App\\Notifications\\OrderCreatedNotification' => __DIR__ . '/../..' . '/app/Notifications/OrderCreatedNotification.php',
@@ -868,6 +878,20 @@ class ComposerStaticInit53b5d56b3b7e3cbac1713e68c8850f6c
         'App\\Services\\TwoFactorEmail' => __DIR__ . '/../..' . '/app/Services/TwoFactorEmail.php',
         'App\\Services\\TwoFactorService' => __DIR__ . '/../..' . '/app/Services/TwoFactorService.php',
         'App\\Services\\UserDirectoryAccess' => __DIR__ . '/../..' . '/app/Services/UserDirectoryAccess.php',
+        'App\\Storefront\\Auth\\CustomerUserProvider' => __DIR__ . '/../..' . '/app/Storefront/Auth/CustomerUserProvider.php',
+        'App\\Storefront\\Http\\Controllers\\BrandingController' => __DIR__ . '/../..' . '/app/Storefront/Http/Controllers/BrandingController.php',
+        'App\\Storefront\\Http\\Controllers\\StorefrontController' => __DIR__ . '/../..' . '/app/Storefront/Http/Controllers/StorefrontController.php',
+        'App\\Storefront\\Models\\CustomerAccount' => __DIR__ . '/../..' . '/app/Storefront/Models/CustomerAccount.php',
+        'App\\Storefront\\Models\\Product' => __DIR__ . '/../..' . '/app/Storefront/Models/Product.php',
+        'App\\Storefront\\Notifications\\CustomerLoginCode' => __DIR__ . '/../..' . '/app/Storefront/Notifications/CustomerLoginCode.php',
+        'App\\Storefront\\Notifications\\SharedMailChannel' => __DIR__ . '/../..' . '/app/Storefront/Notifications/SharedMailChannel.php',
+        'App\\Storefront\\Notifications\\VerifyStorefrontEmail' => __DIR__ . '/../..' . '/app/Storefront/Notifications/VerifyStorefrontEmail.php',
+        'App\\Storefront\\Providers\\StorefrontServiceProvider' => __DIR__ . '/../..' . '/app/Storefront/Providers/StorefrontServiceProvider.php',
+        'App\\Storefront\\Services\\Checkout' => __DIR__ . '/../..' . '/app/Storefront/Services/Checkout.php',
+        'App\\Storefront\\Services\\CustomerEmailLoginCodes' => __DIR__ . '/../..' . '/app/Storefront/Services/CustomerEmailLoginCodes.php',
+        'App\\Storefront\\Services\\CustomerOrderActions' => __DIR__ . '/../..' . '/app/Storefront/Services/CustomerOrderActions.php',
+        'App\\Storefront\\Services\\OrderStatus' => __DIR__ . '/../..' . '/app/Storefront/Services/OrderStatus.php',
+        'App\\Storefront\\Services\\StorefrontAddresses' => __DIR__ . '/../..' . '/app/Storefront/Services/StorefrontAddresses.php',
         'App\\Support\\HrPermissions' => __DIR__ . '/../..' . '/app/Support/HrPermissions.php',
         'App\\Validation\\TypedValidator' => __DIR__ . '/../..' . '/app/Validation/TypedValidator.php',
         'Attribute' => __DIR__ . '/..' . '/symfony/polyfill-php80/Resources/stubs/Attribute.php',
@@ -3220,6 +3244,7 @@ class ComposerStaticInit53b5d56b3b7e3cbac1713e68c8850f6c
         'Illuminate\\Foundation\\Cloud\\Events' => __DIR__ . '/..' . '/laravel/framework/src/Illuminate/Foundation/Cloud/Events.php',
         'Illuminate\\Foundation\\Cloud\\ExceptionReporter' => __DIR__ . '/..' . '/laravel/framework/src/Illuminate/Foundation/Cloud/ExceptionReporter.php',
         'Illuminate\\Foundation\\Cloud\\FailedJobProvider' => __DIR__ . '/..' . '/laravel/framework/src/Illuminate/Foundation/Cloud/FailedJobProvider.php',
+        'Illuminate\\Foundation\\Cloud\\LineFormatter' => __DIR__ . '/..' . '/laravel/framework/src/Illuminate/Foundation/Cloud/LineFormatter.php',
         'Illuminate\\Foundation\\Cloud\\ManagedQueueNotFoundException' => __DIR__ . '/..' . '/laravel/framework/src/Illuminate/Foundation/Cloud/ManagedQueueNotFoundException.php',
         'Illuminate\\Foundation\\Cloud\\Queue' => __DIR__ . '/..' . '/laravel/framework/src/Illuminate/Foundation/Cloud/Queue.php',
         'Illuminate\\Foundation\\Cloud\\QueueConnector' => __DIR__ . '/..' . '/laravel/framework/src/Illuminate/Foundation/Cloud/QueueConnector.php',
@@ -3459,6 +3484,10 @@ class ComposerStaticInit53b5d56b3b7e3cbac1713e68c8850f6c
         'Illuminate\\JsonSchema\\Deserializer' => __DIR__ . '/..' . '/laravel/framework/src/Illuminate/JsonSchema/Deserializer.php',
         'Illuminate\\JsonSchema\\JsonSchema' => __DIR__ . '/..' . '/laravel/framework/src/Illuminate/JsonSchema/JsonSchema.php',
         'Illuminate\\JsonSchema\\JsonSchemaTypeFactory' => __DIR__ . '/..' . '/laravel/framework/src/Illuminate/JsonSchema/JsonSchemaTypeFactory.php',
+        'Illuminate\\JsonSchema\\Rules\\DistinctArrayItems' => __DIR__ . '/..' . '/laravel/framework/src/Illuminate/JsonSchema/Rules/DistinctArrayItems.php',
+        'Illuminate\\JsonSchema\\Rules\\MatchesAnyOf' => __DIR__ . '/..' . '/laravel/framework/src/Illuminate/JsonSchema/Rules/MatchesAnyOf.php',
+        'Illuminate\\JsonSchema\\Rules\\MatchesEnum' => __DIR__ . '/..' . '/laravel/framework/src/Illuminate/JsonSchema/Rules/MatchesEnum.php',
+        'Illuminate\\JsonSchema\\Rules\\RejectEmptyString' => __DIR__ . '/..' . '/laravel/framework/src/Illuminate/JsonSchema/Rules/RejectEmptyString.php',
         'Illuminate\\JsonSchema\\Serializer' => __DIR__ . '/..' . '/laravel/framework/src/Illuminate/JsonSchema/Serializer.php',
         'Illuminate\\JsonSchema\\Types\\ArrayType' => __DIR__ . '/..' . '/laravel/framework/src/Illuminate/JsonSchema/Types/ArrayType.php',
         'Illuminate\\JsonSchema\\Types\\BooleanType' => __DIR__ . '/..' . '/laravel/framework/src/Illuminate/JsonSchema/Types/BooleanType.php',
@@ -3468,6 +3497,7 @@ class ComposerStaticInit53b5d56b3b7e3cbac1713e68c8850f6c
         'Illuminate\\JsonSchema\\Types\\StringType' => __DIR__ . '/..' . '/laravel/framework/src/Illuminate/JsonSchema/Types/StringType.php',
         'Illuminate\\JsonSchema\\Types\\Type' => __DIR__ . '/..' . '/laravel/framework/src/Illuminate/JsonSchema/Types/Type.php',
         'Illuminate\\JsonSchema\\Types\\UnionType' => __DIR__ . '/..' . '/laravel/framework/src/Illuminate/JsonSchema/Types/UnionType.php',
+        'Illuminate\\JsonSchema\\ValidationRules' => __DIR__ . '/..' . '/laravel/framework/src/Illuminate/JsonSchema/ValidationRules.php',
         'Illuminate\\Log\\Context\\ContextLogProcessor' => __DIR__ . '/..' . '/laravel/framework/src/Illuminate/Log/Context/ContextLogProcessor.php',
         'Illuminate\\Log\\Context\\ContextServiceProvider' => __DIR__ . '/..' . '/laravel/framework/src/Illuminate/Log/Context/ContextServiceProvider.php',
         'Illuminate\\Log\\Context\\Events\\ContextDehydrating' => __DIR__ . '/..' . '/laravel/framework/src/Illuminate/Log/Context/Events/ContextDehydrating.php',
@@ -3858,6 +3888,7 @@ class ComposerStaticInit53b5d56b3b7e3cbac1713e68c8850f6c
         'Illuminate\\Support\\Traits\\ReflectsClosures' => __DIR__ . '/..' . '/laravel/framework/src/Illuminate/Reflection/Traits/ReflectsClosures.php',
         'Illuminate\\Support\\Traits\\Tappable' => __DIR__ . '/..' . '/laravel/framework/src/Illuminate/Support/Traits/Tappable.php',
         'Illuminate\\Support\\Traits\\TransformsToResourceCollection' => __DIR__ . '/..' . '/laravel/framework/src/Illuminate/Collections/Traits/TransformsToResourceCollection.php',
+        'Illuminate\\Support\\UndefinedValue' => __DIR__ . '/..' . '/laravel/framework/src/Illuminate/Support/UndefinedValue.php',
         'Illuminate\\Support\\Uri' => __DIR__ . '/..' . '/laravel/framework/src/Illuminate/Support/Uri.php',
         'Illuminate\\Support\\UriQueryString' => __DIR__ . '/..' . '/laravel/framework/src/Illuminate/Support/UriQueryString.php',
         'Illuminate\\Support\\ValidatedInput' => __DIR__ . '/..' . '/laravel/framework/src/Illuminate/Support/ValidatedInput.php',
@@ -4024,6 +4055,8 @@ class ComposerStaticInit53b5d56b3b7e3cbac1713e68c8850f6c
         'Laravel\\Prompts\\Concerns\\HasInfo' => __DIR__ . '/..' . '/laravel/prompts/src/Concerns/HasInfo.php',
         'Laravel\\Prompts\\Concerns\\HasSpinner' => __DIR__ . '/..' . '/laravel/prompts/src/Concerns/HasSpinner.php',
         'Laravel\\Prompts\\Concerns\\Interactivity' => __DIR__ . '/..' . '/laravel/prompts/src/Concerns/Interactivity.php',
+        'Laravel\\Prompts\\Concerns\\InteractsWithTime' => __DIR__ . '/..' . '/laravel/prompts/src/Concerns/InteractsWithTime.php',
+        'Laravel\\Prompts\\Concerns\\RendersAnimations' => __DIR__ . '/..' . '/laravel/prompts/src/Concerns/RendersAnimations.php',
         'Laravel\\Prompts\\Concerns\\Scrolling' => __DIR__ . '/..' . '/laravel/prompts/src/Concerns/Scrolling.php',
         'Laravel\\Prompts\\Concerns\\Termwind' => __DIR__ . '/..' . '/laravel/prompts/src/Concerns/Termwind.php',
         'Laravel\\Prompts\\Concerns\\Themes' => __DIR__ . '/..' . '/laravel/prompts/src/Concerns/Themes.php',
@@ -4031,6 +4064,8 @@ class ComposerStaticInit53b5d56b3b7e3cbac1713e68c8850f6c
         'Laravel\\Prompts\\Concerns\\TypedValue' => __DIR__ . '/..' . '/laravel/prompts/src/Concerns/TypedValue.php',
         'Laravel\\Prompts\\ConfirmPrompt' => __DIR__ . '/..' . '/laravel/prompts/src/ConfirmPrompt.php',
         'Laravel\\Prompts\\DataTablePrompt' => __DIR__ . '/..' . '/laravel/prompts/src/DataTablePrompt.php',
+        'Laravel\\Prompts\\DatePickerPrompt' => __DIR__ . '/..' . '/laravel/prompts/src/DatePickerPrompt.php',
+        'Laravel\\Prompts\\DateTimePickerPrompt' => __DIR__ . '/..' . '/laravel/prompts/src/DateTimePickerPrompt.php',
         'Laravel\\Prompts\\Elements\\BulletedList' => __DIR__ . '/..' . '/laravel/prompts/src/Elements/BulletedList.php',
         'Laravel\\Prompts\\Elements\\Element' => __DIR__ . '/..' . '/laravel/prompts/src/Elements/Element.php',
         'Laravel\\Prompts\\Elements\\ElementContract' => __DIR__ . '/..' . '/laravel/prompts/src/Elements/ElementContract.php',
@@ -4075,8 +4110,10 @@ class ComposerStaticInit53b5d56b3b7e3cbac1713e68c8850f6c
         'Laravel\\Prompts\\Themes\\Default\\Concerns\\DrawsBoxes' => __DIR__ . '/..' . '/laravel/prompts/src/Themes/Default/Concerns/DrawsBoxes.php',
         'Laravel\\Prompts\\Themes\\Default\\Concerns\\DrawsScrollbars' => __DIR__ . '/..' . '/laravel/prompts/src/Themes/Default/Concerns/DrawsScrollbars.php',
         'Laravel\\Prompts\\Themes\\Default\\Concerns\\InteractsWithStrings' => __DIR__ . '/..' . '/laravel/prompts/src/Themes/Default/Concerns/InteractsWithStrings.php',
+        'Laravel\\Prompts\\Themes\\Default\\Concerns\\RendersSegments' => __DIR__ . '/..' . '/laravel/prompts/src/Themes/Default/Concerns/RendersSegments.php',
         'Laravel\\Prompts\\Themes\\Default\\ConfirmPromptRenderer' => __DIR__ . '/..' . '/laravel/prompts/src/Themes/Default/ConfirmPromptRenderer.php',
         'Laravel\\Prompts\\Themes\\Default\\DataTableRenderer' => __DIR__ . '/..' . '/laravel/prompts/src/Themes/Default/DataTableRenderer.php',
+        'Laravel\\Prompts\\Themes\\Default\\DatePickerPromptRenderer' => __DIR__ . '/..' . '/laravel/prompts/src/Themes/Default/DatePickerPromptRenderer.php',
         'Laravel\\Prompts\\Themes\\Default\\GridRenderer' => __DIR__ . '/..' . '/laravel/prompts/src/Themes/Default/GridRenderer.php',
         'Laravel\\Prompts\\Themes\\Default\\MultiSearchPromptRenderer' => __DIR__ . '/..' . '/laravel/prompts/src/Themes/Default/MultiSearchPromptRenderer.php',
         'Laravel\\Prompts\\Themes\\Default\\MultiSelectPromptRenderer' => __DIR__ . '/..' . '/laravel/prompts/src/Themes/Default/MultiSelectPromptRenderer.php',
@@ -4095,7 +4132,10 @@ class ComposerStaticInit53b5d56b3b7e3cbac1713e68c8850f6c
         'Laravel\\Prompts\\Themes\\Default\\TaskRenderer' => __DIR__ . '/..' . '/laravel/prompts/src/Themes/Default/TaskRenderer.php',
         'Laravel\\Prompts\\Themes\\Default\\TextPromptRenderer' => __DIR__ . '/..' . '/laravel/prompts/src/Themes/Default/TextPromptRenderer.php',
         'Laravel\\Prompts\\Themes\\Default\\TextareaPromptRenderer' => __DIR__ . '/..' . '/laravel/prompts/src/Themes/Default/TextareaPromptRenderer.php',
+        'Laravel\\Prompts\\Themes\\Default\\TimePickerPromptRenderer' => __DIR__ . '/..' . '/laravel/prompts/src/Themes/Default/TimePickerPromptRenderer.php',
         'Laravel\\Prompts\\Themes\\Default\\TitleRenderer' => __DIR__ . '/..' . '/laravel/prompts/src/Themes/Default/TitleRenderer.php',
+        'Laravel\\Prompts\\TimeBasedPrompt' => __DIR__ . '/..' . '/laravel/prompts/src/TimeBasedPrompt.php',
+        'Laravel\\Prompts\\TimePickerPrompt' => __DIR__ . '/..' . '/laravel/prompts/src/TimePickerPrompt.php',
         'Laravel\\Prompts\\Title' => __DIR__ . '/..' . '/laravel/prompts/src/Title.php',
         'Laravel\\Sail\\Console\\AddCommand' => __DIR__ . '/..' . '/laravel/sail/src/Console/AddCommand.php',
         'Laravel\\Sail\\Console\\Concerns\\InteractsWithDockerComposeServices' => __DIR__ . '/..' . '/laravel/sail/src/Console/Concerns/InteractsWithDockerComposeServices.php',
@@ -4150,6 +4190,7 @@ class ComposerStaticInit53b5d56b3b7e3cbac1713e68c8850f6c
         'League\\CommonMark\\Delimiter\\Processor\\DelimiterProcessorCollection' => __DIR__ . '/..' . '/league/commonmark/src/Delimiter/Processor/DelimiterProcessorCollection.php',
         'League\\CommonMark\\Delimiter\\Processor\\DelimiterProcessorCollectionInterface' => __DIR__ . '/..' . '/league/commonmark/src/Delimiter/Processor/DelimiterProcessorCollectionInterface.php',
         'League\\CommonMark\\Delimiter\\Processor\\DelimiterProcessorInterface' => __DIR__ . '/..' . '/league/commonmark/src/Delimiter/Processor/DelimiterProcessorInterface.php',
+        'League\\CommonMark\\Delimiter\\Processor\\NonWrappingDelimiterProcessorInterface' => __DIR__ . '/..' . '/league/commonmark/src/Delimiter/Processor/NonWrappingDelimiterProcessorInterface.php',
         'League\\CommonMark\\Delimiter\\Processor\\StaggeredDelimiterProcessor' => __DIR__ . '/..' . '/league/commonmark/src/Delimiter/Processor/StaggeredDelimiterProcessor.php',
         'League\\CommonMark\\Environment\\Environment' => __DIR__ . '/..' . '/league/commonmark/src/Environment/Environment.php',
         'League\\CommonMark\\Environment\\EnvironmentAwareInterface' => __DIR__ . '/..' . '/league/commonmark/src/Environment/EnvironmentAwareInterface.php',
@@ -4314,6 +4355,7 @@ class ComposerStaticInit53b5d56b3b7e3cbac1713e68c8850f6c
         'League\\CommonMark\\Extension\\NormalizeHeadings\\NormalizeHeadingsProcessor' => __DIR__ . '/..' . '/league/commonmark/src/Extension/NormalizeHeadings/NormalizeHeadingsProcessor.php',
         'League\\CommonMark\\Extension\\SmartPunct\\DashParser' => __DIR__ . '/..' . '/league/commonmark/src/Extension/SmartPunct/DashParser.php',
         'League\\CommonMark\\Extension\\SmartPunct\\EllipsesParser' => __DIR__ . '/..' . '/league/commonmark/src/Extension/SmartPunct/EllipsesParser.php',
+        'League\\CommonMark\\Extension\\SmartPunct\\EscapedEllipsesParser' => __DIR__ . '/..' . '/league/commonmark/src/Extension/SmartPunct/EscapedEllipsesParser.php',
         'League\\CommonMark\\Extension\\SmartPunct\\Quote' => __DIR__ . '/..' . '/league/commonmark/src/Extension/SmartPunct/Quote.php',
         'League\\CommonMark\\Extension\\SmartPunct\\QuoteParser' => __DIR__ . '/..' . '/league/commonmark/src/Extension/SmartPunct/QuoteParser.php',
         'League\\CommonMark\\Extension\\SmartPunct\\QuoteProcessor' => __DIR__ . '/..' . '/league/commonmark/src/Extension/SmartPunct/QuoteProcessor.php',
@@ -5203,12 +5245,14 @@ class ComposerStaticInit53b5d56b3b7e3cbac1713e68c8850f6c
         'PHPStan\\PhpDocParser\\Ast\\Type\\ObjectShapeNode' => __DIR__ . '/..' . '/phpstan/phpdoc-parser/src/Ast/Type/ObjectShapeNode.php',
         'PHPStan\\PhpDocParser\\Ast\\Type\\OffsetAccessTypeNode' => __DIR__ . '/..' . '/phpstan/phpdoc-parser/src/Ast/Type/OffsetAccessTypeNode.php',
         'PHPStan\\PhpDocParser\\Ast\\Type\\RelativeNameNode' => __DIR__ . '/..' . '/phpstan/phpdoc-parser/src/Ast/Type/RelativeNameNode.php',
+        'PHPStan\\PhpDocParser\\Ast\\Type\\TemplateDeclarationTypeNode' => __DIR__ . '/..' . '/phpstan/phpdoc-parser/src/Ast/Type/TemplateDeclarationTypeNode.php',
         'PHPStan\\PhpDocParser\\Ast\\Type\\ThisTypeNode' => __DIR__ . '/..' . '/phpstan/phpdoc-parser/src/Ast/Type/ThisTypeNode.php',
         'PHPStan\\PhpDocParser\\Ast\\Type\\TypeNode' => __DIR__ . '/..' . '/phpstan/phpdoc-parser/src/Ast/Type/TypeNode.php',
         'PHPStan\\PhpDocParser\\Ast\\Type\\UnionTypeNode' => __DIR__ . '/..' . '/phpstan/phpdoc-parser/src/Ast/Type/UnionTypeNode.php',
         'PHPStan\\PhpDocParser\\Lexer\\Lexer' => __DIR__ . '/..' . '/phpstan/phpdoc-parser/src/Lexer/Lexer.php',
         'PHPStan\\PhpDocParser\\ParserConfig' => __DIR__ . '/..' . '/phpstan/phpdoc-parser/src/ParserConfig.php',
         'PHPStan\\PhpDocParser\\Parser\\ConstExprParser' => __DIR__ . '/..' . '/phpstan/phpdoc-parser/src/Parser/ConstExprParser.php',
+        'PHPStan\\PhpDocParser\\Parser\\IntegerLiteralNormalizer' => __DIR__ . '/..' . '/phpstan/phpdoc-parser/src/Parser/IntegerLiteralNormalizer.php',
         'PHPStan\\PhpDocParser\\Parser\\ParserException' => __DIR__ . '/..' . '/phpstan/phpdoc-parser/src/Parser/ParserException.php',
         'PHPStan\\PhpDocParser\\Parser\\PhpDocParser' => __DIR__ . '/..' . '/phpstan/phpdoc-parser/src/Parser/PhpDocParser.php',
         'PHPStan\\PhpDocParser\\Parser\\StringUnescaper' => __DIR__ . '/..' . '/phpstan/phpdoc-parser/src/Parser/StringUnescaper.php',
@@ -5450,8 +5494,11 @@ class ComposerStaticInit53b5d56b3b7e3cbac1713e68c8850f6c
         'PhpOffice\\PhpSpreadsheet\\Cell\\StringValueBinder' => __DIR__ . '/..' . '/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Cell/StringValueBinder.php',
         'PhpOffice\\PhpSpreadsheet\\Chart\\Axis' => __DIR__ . '/..' . '/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Chart/Axis.php',
         'PhpOffice\\PhpSpreadsheet\\Chart\\AxisText' => __DIR__ . '/..' . '/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Chart/AxisText.php',
+        'PhpOffice\\PhpSpreadsheet\\Chart\\BoxWhisker' => __DIR__ . '/..' . '/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Chart/BoxWhisker.php',
+        'PhpOffice\\PhpSpreadsheet\\Chart\\BoxWhiskerSeries' => __DIR__ . '/..' . '/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Chart/BoxWhiskerSeries.php',
         'PhpOffice\\PhpSpreadsheet\\Chart\\Chart' => __DIR__ . '/..' . '/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Chart/Chart.php',
         'PhpOffice\\PhpSpreadsheet\\Chart\\ChartColor' => __DIR__ . '/..' . '/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Chart/ChartColor.php',
+        'PhpOffice\\PhpSpreadsheet\\Chart\\ChartEx' => __DIR__ . '/..' . '/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Chart/ChartEx.php',
         'PhpOffice\\PhpSpreadsheet\\Chart\\DataSeries' => __DIR__ . '/..' . '/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Chart/DataSeries.php',
         'PhpOffice\\PhpSpreadsheet\\Chart\\DataSeriesValues' => __DIR__ . '/..' . '/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Chart/DataSeriesValues.php',
         'PhpOffice\\PhpSpreadsheet\\Chart\\DataTable' => __DIR__ . '/..' . '/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Chart/DataTable.php',
@@ -5585,10 +5632,12 @@ class ComposerStaticInit53b5d56b3b7e3cbac1713e68c8850f6c
         'PhpOffice\\PhpSpreadsheet\\Shared\\File' => __DIR__ . '/..' . '/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Shared/File.php',
         'PhpOffice\\PhpSpreadsheet\\Shared\\Font' => __DIR__ . '/..' . '/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Shared/Font.php',
         'PhpOffice\\PhpSpreadsheet\\Shared\\IntOrFloat' => __DIR__ . '/..' . '/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Shared/IntOrFloat.php',
+        'PhpOffice\\PhpSpreadsheet\\Shared\\Metafile' => __DIR__ . '/..' . '/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Shared/Metafile.php',
         'PhpOffice\\PhpSpreadsheet\\Shared\\OLE' => __DIR__ . '/..' . '/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Shared/OLE.php',
         'PhpOffice\\PhpSpreadsheet\\Shared\\OLERead' => __DIR__ . '/..' . '/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Shared/OLERead.php',
         'PhpOffice\\PhpSpreadsheet\\Shared\\OLE\\ChainedBlockStream' => __DIR__ . '/..' . '/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Shared/OLE/ChainedBlockStream.php',
         'PhpOffice\\PhpSpreadsheet\\Shared\\OLE\\PPS' => __DIR__ . '/..' . '/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Shared/OLE/PPS.php',
+        'PhpOffice\\PhpSpreadsheet\\Shared\\OLE\\PPSTreeNode' => __DIR__ . '/..' . '/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Shared/OLE/PPSTreeNode.php',
         'PhpOffice\\PhpSpreadsheet\\Shared\\OLE\\PPS\\File' => __DIR__ . '/..' . '/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Shared/OLE/PPS/File.php',
         'PhpOffice\\PhpSpreadsheet\\Shared\\OLE\\PPS\\Root' => __DIR__ . '/..' . '/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Shared/OLE/PPS/Root.php',
         'PhpOffice\\PhpSpreadsheet\\Shared\\PasswordHasher' => __DIR__ . '/..' . '/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Shared/PasswordHasher.php',
@@ -5682,6 +5731,7 @@ class ComposerStaticInit53b5d56b3b7e3cbac1713e68c8850f6c
         'PhpOffice\\PhpSpreadsheet\\Worksheet\\PageSetup' => __DIR__ . '/..' . '/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Worksheet/PageSetup.php',
         'PhpOffice\\PhpSpreadsheet\\Worksheet\\Pane' => __DIR__ . '/..' . '/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Worksheet/Pane.php',
         'PhpOffice\\PhpSpreadsheet\\Worksheet\\PivotTable\\PivotCacheDefinition' => __DIR__ . '/..' . '/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Worksheet/PivotTable/PivotCacheDefinition.php',
+        'PhpOffice\\PhpSpreadsheet\\Worksheet\\PivotTable\\PivotDataField' => __DIR__ . '/..' . '/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Worksheet/PivotTable/PivotDataField.php',
         'PhpOffice\\PhpSpreadsheet\\Worksheet\\PivotTable\\PivotField' => __DIR__ . '/..' . '/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Worksheet/PivotTable/PivotField.php',
         'PhpOffice\\PhpSpreadsheet\\Worksheet\\PivotTable\\PivotFieldGroup' => __DIR__ . '/..' . '/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Worksheet/PivotTable/PivotFieldGroup.php',
         'PhpOffice\\PhpSpreadsheet\\Worksheet\\PivotTable\\PivotTable' => __DIR__ . '/..' . '/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Worksheet/PivotTable/PivotTable.php',
@@ -5744,6 +5794,8 @@ class ComposerStaticInit53b5d56b3b7e3cbac1713e68c8850f6c
         'PhpOffice\\PhpSpreadsheet\\Writer\\Xlsx' => __DIR__ . '/..' . '/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Writer/Xlsx.php',
         'PhpOffice\\PhpSpreadsheet\\Writer\\Xlsx\\AutoFilter' => __DIR__ . '/..' . '/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Writer/Xlsx/AutoFilter.php',
         'PhpOffice\\PhpSpreadsheet\\Writer\\Xlsx\\Chart' => __DIR__ . '/..' . '/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Writer/Xlsx/Chart.php',
+        'PhpOffice\\PhpSpreadsheet\\Writer\\Xlsx\\ChartEx' => __DIR__ . '/..' . '/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Writer/Xlsx/ChartEx.php',
+        'PhpOffice\\PhpSpreadsheet\\Writer\\Xlsx\\ChartExDefinedNames' => __DIR__ . '/..' . '/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Writer/Xlsx/ChartExDefinedNames.php',
         'PhpOffice\\PhpSpreadsheet\\Writer\\Xlsx\\Comments' => __DIR__ . '/..' . '/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Writer/Xlsx/Comments.php',
         'PhpOffice\\PhpSpreadsheet\\Writer\\Xlsx\\ContentTypes' => __DIR__ . '/..' . '/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Writer/Xlsx/ContentTypes.php',
         'PhpOffice\\PhpSpreadsheet\\Writer\\Xlsx\\DefinedNames' => __DIR__ . '/..' . '/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Writer/Xlsx/DefinedNames.php',
@@ -5767,6 +5819,31 @@ class ComposerStaticInit53b5d56b3b7e3cbac1713e68c8850f6c
         'PhpOffice\\PhpSpreadsheet\\Writer\\ZipStream0' => __DIR__ . '/..' . '/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Writer/ZipStream0.php',
         'PhpOffice\\PhpSpreadsheet\\Writer\\ZipStream2' => __DIR__ . '/..' . '/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Writer/ZipStream2.php',
         'PhpOffice\\PhpSpreadsheet\\Writer\\ZipStream3' => __DIR__ . '/..' . '/phpoffice/phpspreadsheet/src/PhpSpreadsheet/Writer/ZipStream3.php',
+        'PhpOffice\\WMF\\Exception\\WMFException' => __DIR__ . '/..' . '/phpoffice/wmf/src/WMF/Exception/WMFException.php',
+        'PhpOffice\\WMF\\Reader\\Detector' => __DIR__ . '/..' . '/phpoffice/wmf/src/WMF/Reader/Detector.php',
+        'PhpOffice\\WMF\\Reader\\EMFPlus\\Buffer' => __DIR__ . '/..' . '/phpoffice/wmf/src/WMF/Reader/EMFPlus/Buffer.php',
+        'PhpOffice\\WMF\\Reader\\EMFPlus\\ObjectReader' => __DIR__ . '/..' . '/phpoffice/wmf/src/WMF/Reader/EMFPlus/ObjectReader.php',
+        'PhpOffice\\WMF\\Reader\\EMFPlus\\Player' => __DIR__ . '/..' . '/phpoffice/wmf/src/WMF/Reader/EMFPlus/Player.php',
+        'PhpOffice\\WMF\\Reader\\EMF\\GD' => __DIR__ . '/..' . '/phpoffice/wmf/src/WMF/Reader/EMF/GD.php',
+        'PhpOffice\\WMF\\Reader\\EMF\\Imagick' => __DIR__ . '/..' . '/phpoffice/wmf/src/WMF/Reader/EMF/Imagick.php',
+        'PhpOffice\\WMF\\Reader\\EMF\\Magic' => __DIR__ . '/..' . '/phpoffice/wmf/src/WMF/Reader/EMF/Magic.php',
+        'PhpOffice\\WMF\\Reader\\EMF\\ReaderAbstract' => __DIR__ . '/..' . '/phpoffice/wmf/src/WMF/Reader/EMF/ReaderAbstract.php',
+        'PhpOffice\\WMF\\Reader\\EMF\\ReaderInterface' => __DIR__ . '/..' . '/phpoffice/wmf/src/WMF/Reader/EMF/ReaderInterface.php',
+        'PhpOffice\\WMF\\Reader\\GDTrait' => __DIR__ . '/..' . '/phpoffice/wmf/src/WMF/Reader/GDTrait.php',
+        'PhpOffice\\WMF\\Reader\\ImagickTrait' => __DIR__ . '/..' . '/phpoffice/wmf/src/WMF/Reader/ImagickTrait.php',
+        'PhpOffice\\WMF\\Reader\\MagicTrait' => __DIR__ . '/..' . '/phpoffice/wmf/src/WMF/Reader/MagicTrait.php',
+        'PhpOffice\\WMF\\Reader\\ReaderAbstract' => __DIR__ . '/..' . '/phpoffice/wmf/src/WMF/Reader/ReaderAbstract.php',
+        'PhpOffice\\WMF\\Reader\\ReaderInterface' => __DIR__ . '/..' . '/phpoffice/wmf/src/WMF/Reader/ReaderInterface.php',
+        'PhpOffice\\WMF\\Reader\\WMF\\GD' => __DIR__ . '/..' . '/phpoffice/wmf/src/WMF/Reader/WMF/GD.php',
+        'PhpOffice\\WMF\\Reader\\WMF\\Imagick' => __DIR__ . '/..' . '/phpoffice/wmf/src/WMF/Reader/WMF/Imagick.php',
+        'PhpOffice\\WMF\\Reader\\WMF\\Magic' => __DIR__ . '/..' . '/phpoffice/wmf/src/WMF/Reader/WMF/Magic.php',
+        'PhpOffice\\WMF\\Reader\\WMF\\ReaderAbstract' => __DIR__ . '/..' . '/phpoffice/wmf/src/WMF/Reader/WMF/ReaderAbstract.php',
+        'PhpOffice\\WMF\\Reader\\WMF\\ReaderInterface' => __DIR__ . '/..' . '/phpoffice/wmf/src/WMF/Reader/WMF/ReaderInterface.php',
+        'PhpOffice\\WMF\\Renderer\\Bitmap' => __DIR__ . '/..' . '/phpoffice/wmf/src/WMF/Renderer/Bitmap.php',
+        'PhpOffice\\WMF\\Renderer\\Encoding' => __DIR__ . '/..' . '/phpoffice/wmf/src/WMF/Renderer/Encoding.php',
+        'PhpOffice\\WMF\\Renderer\\FontResolver' => __DIR__ . '/..' . '/phpoffice/wmf/src/WMF/Renderer/FontResolver.php',
+        'PhpOffice\\WMF\\Renderer\\GD' => __DIR__ . '/..' . '/phpoffice/wmf/src/WMF/Renderer/GD.php',
+        'PhpOffice\\WMF\\Renderer\\Rasterizer' => __DIR__ . '/..' . '/phpoffice/wmf/src/WMF/Renderer/Rasterizer.php',
         'PhpOption\\LazyOption' => __DIR__ . '/..' . '/phpoption/phpoption/src/PhpOption/LazyOption.php',
         'PhpOption\\None' => __DIR__ . '/..' . '/phpoption/phpoption/src/PhpOption/None.php',
         'PhpOption\\Option' => __DIR__ . '/..' . '/phpoption/phpoption/src/PhpOption/Option.php',
@@ -6593,6 +6670,7 @@ class ComposerStaticInit53b5d56b3b7e3cbac1713e68c8850f6c
         'Ramsey\\Uuid\\Generator\\TimeGeneratorFactory' => __DIR__ . '/..' . '/ramsey/uuid/src/Generator/TimeGeneratorFactory.php',
         'Ramsey\\Uuid\\Generator\\TimeGeneratorInterface' => __DIR__ . '/..' . '/ramsey/uuid/src/Generator/TimeGeneratorInterface.php',
         'Ramsey\\Uuid\\Generator\\UnixTimeGenerator' => __DIR__ . '/..' . '/ramsey/uuid/src/Generator/UnixTimeGenerator.php',
+        'Ramsey\\Uuid\\Generator\\UnixTimeSequence' => __DIR__ . '/..' . '/ramsey/uuid/src/Generator/UnixTimeSequence.php',
         'Ramsey\\Uuid\\Guid\\Fields' => __DIR__ . '/..' . '/ramsey/uuid/src/Guid/Fields.php',
         'Ramsey\\Uuid\\Guid\\Guid' => __DIR__ . '/..' . '/ramsey/uuid/src/Guid/Guid.php',
         'Ramsey\\Uuid\\Guid\\GuidBuilder' => __DIR__ . '/..' . '/ramsey/uuid/src/Guid/GuidBuilder.php',
@@ -7554,6 +7632,7 @@ class ComposerStaticInit53b5d56b3b7e3cbac1713e68c8850f6c
         'Symfony\\Component\\Routing\\Loader\\Configurator\\RoutesReference' => __DIR__ . '/..' . '/symfony/routing/Loader/Configurator/RoutesReference.php',
         'Symfony\\Component\\Routing\\Loader\\Configurator\\RoutingConfigurator' => __DIR__ . '/..' . '/symfony/routing/Loader/Configurator/RoutingConfigurator.php',
         'Symfony\\Component\\Routing\\Loader\\Configurator\\Traits\\AddTrait' => __DIR__ . '/..' . '/symfony/routing/Loader/Configurator/Traits/AddTrait.php',
+        'Symfony\\Component\\Routing\\Loader\\Configurator\\Traits\\GlobResourceTrait' => __DIR__ . '/..' . '/symfony/routing/Loader/Configurator/Traits/GlobResourceTrait.php',
         'Symfony\\Component\\Routing\\Loader\\Configurator\\Traits\\HostTrait' => __DIR__ . '/..' . '/symfony/routing/Loader/Configurator/Traits/HostTrait.php',
         'Symfony\\Component\\Routing\\Loader\\Configurator\\Traits\\LocalizedRouteTrait' => __DIR__ . '/..' . '/symfony/routing/Loader/Configurator/Traits/LocalizedRouteTrait.php',
         'Symfony\\Component\\Routing\\Loader\\Configurator\\Traits\\PrefixTrait' => __DIR__ . '/..' . '/symfony/routing/Loader/Configurator/Traits/PrefixTrait.php',
@@ -7820,6 +7899,7 @@ class ComposerStaticInit53b5d56b3b7e3cbac1713e68c8850f6c
         'Symfony\\Component\\Yaml\\Yaml' => __DIR__ . '/..' . '/symfony/yaml/Yaml.php',
         'Symfony\\Contracts\\EventDispatcher\\Event' => __DIR__ . '/..' . '/symfony/event-dispatcher-contracts/Event.php',
         'Symfony\\Contracts\\EventDispatcher\\EventDispatcherInterface' => __DIR__ . '/..' . '/symfony/event-dispatcher-contracts/EventDispatcherInterface.php',
+        'Symfony\\Contracts\\EventDispatcher\\ListenerIntrospectionInterface' => __DIR__ . '/..' . '/symfony/event-dispatcher-contracts/ListenerIntrospectionInterface.php',
         'Symfony\\Contracts\\Service\\Attribute\\Required' => __DIR__ . '/..' . '/symfony/service-contracts/Attribute/Required.php',
         'Symfony\\Contracts\\Service\\Attribute\\SubscribedService' => __DIR__ . '/..' . '/symfony/service-contracts/Attribute/SubscribedService.php',
         'Symfony\\Contracts\\Service\\ContainerAwareInterface' => __DIR__ . '/..' . '/symfony/service-contracts/ContainerAwareInterface.php',
@@ -7831,6 +7911,7 @@ class ComposerStaticInit53b5d56b3b7e3cbac1713e68c8850f6c
         'Symfony\\Contracts\\Service\\ServiceProviderInterface' => __DIR__ . '/..' . '/symfony/service-contracts/ServiceProviderInterface.php',
         'Symfony\\Contracts\\Service\\ServiceSubscriberInterface' => __DIR__ . '/..' . '/symfony/service-contracts/ServiceSubscriberInterface.php',
         'Symfony\\Contracts\\Service\\ServiceSubscriberTrait' => __DIR__ . '/..' . '/symfony/service-contracts/ServiceSubscriberTrait.php',
+        'Symfony\\Contracts\\Service\\ShutdownInterface' => __DIR__ . '/..' . '/symfony/service-contracts/ShutdownInterface.php',
         'Symfony\\Contracts\\Translation\\LocaleAwareInterface' => __DIR__ . '/..' . '/symfony/translation-contracts/LocaleAwareInterface.php',
         'Symfony\\Contracts\\Translation\\TranslatableInterface' => __DIR__ . '/..' . '/symfony/translation-contracts/TranslatableInterface.php',
         'Symfony\\Contracts\\Translation\\TranslatorInterface' => __DIR__ . '/..' . '/symfony/translation-contracts/TranslatorInterface.php',
@@ -7949,9 +8030,9 @@ class ComposerStaticInit53b5d56b3b7e3cbac1713e68c8850f6c
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit53b5d56b3b7e3cbac1713e68c8850f6c::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit53b5d56b3b7e3cbac1713e68c8850f6c::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit53b5d56b3b7e3cbac1713e68c8850f6c::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInit7a4a11b60221c5ff6b49137f7c1995f7::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit7a4a11b60221c5ff6b49137f7c1995f7::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInit7a4a11b60221c5ff6b49137f7c1995f7::$classMap;
 
         }, null, ClassLoader::class);
     }

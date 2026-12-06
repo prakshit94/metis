@@ -24,12 +24,7 @@
     <!-- Favicon -->
     <link rel="icon" href="{{ $logoImage }}">
 
-    <!-- Preconnect -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-    <!-- Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    {{-- Inter is bundled by Vite so page loading never waits on Google Fonts. --}}
 
     <script>
         (function () {

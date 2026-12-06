@@ -61,14 +61,6 @@
         <nav class="sidebar-nav" aria-label="Sidebar navigation">
             <ul class="nav flex-column gap-1">
 
-
-                {{-- ── MAIN ───────────────────────────────────────── --}}
-                @canany(['dashboard-view', 'analytics-view', 'reports-view'])
-                <li class="nav-item sidebar-section-label">
-                    <small class="text-muted px-3 text-uppercase fw-bold">Overview</small>
-                </li>
-                @endcanany
-
                 @can('dashboard-view')
                 <li class="nav-item">
                     <a class="nav-link {{ $current === 'dashboard' ? 'active' : '' }}" href="{{ route('dashboard') }}">
@@ -77,54 +69,254 @@
                     </a>
                 </li>
                 @endcan
-                @can('analytics-view')
-                <li class="nav-item">
-                    <a class="nav-link {{ $current === 'analytics' ? 'active' : '' }}" href="{{ route('analytics') }}">
-                        <i class="bi bi-bar-chart-line-fill"></i>
-                        <span class="text-truncate flex-grow-1" style="min-width: 0;">Business Analytics</span>
-                    </a>
-                </li>
-                @endcan
-                @can('reports-view')
-                <li class="nav-item">
-                    <a class="nav-link {{ $current === 'reports' ? 'active' : '' }}" href="{{ route('reports') }}">
-                        <i class="bi bi-file-earmark-bar-graph-fill"></i>
-                        <span class="text-truncate flex-grow-1" style="min-width: 0;">Reports</span>
-                    </a>
-                </li>
-                @endcan
 
-                @canany(['target-view', 'target-view-all'])
+                @canany(['analytics-view', 'reports-view', 'target-view', 'target-view-all'])
                 <li class="nav-item">
-                    <a class="nav-link {{ $current === 'targets.index' ? 'active' : '' }}" href="{{ route('targets.index') }}">
-                        <i class="bi bi-award-fill"></i>
-                        <span class="text-truncate flex-grow-1" style="min-width: 0;">Targets &amp; Progress</span>
+                    <a class="nav-link {{ in_array($current, ['analytics', 'reports', 'targets.index']) ? 'active' : 'collapsed' }}"
+                       href="#"
+                       data-bs-toggle="collapse"
+                       data-bs-target="#overviewSubmenu"
+                       aria-expanded="{{ in_array($current, ['analytics', 'reports', 'targets.index']) ? 'true' : 'false' }}"
+                       aria-controls="overviewSubmenu">
+                        <i class="bi bi-grid-1x2-fill"></i>
+                        <span class="text-truncate flex-grow-1" style="min-width: 0;">Performance &amp; Reports</span>
+                        <i class="bi bi-chevron-down ms-auto"></i>
                     </a>
-                </li>
+                    <div class="collapse {{ in_array($current, ['analytics', 'reports', 'targets.index']) ? 'show' : '' }}" id="overviewSubmenu">
+                        <ul class="nav nav-submenu">
+                            @can('analytics-view')
+                            <li class="nav-item">
+                                <a class="nav-link {{ $current === 'analytics' ? 'active' : '' }}" href="{{ route('analytics') }}">
+                                    <i class="bi bi-bar-chart-line-fill"></i>
+                                    <span class="text-truncate flex-grow-1" style="min-width: 0;">Business Analytics</span>
+                                </a>
+                            </li>
+                            @endcan
 
+                            @can('reports-view')
+                            <li class="nav-item">
+                                <a class="nav-link {{ $current === 'reports' ? 'active' : '' }}" href="{{ route('reports') }}">
+                                    <i class="bi bi-file-earmark-bar-graph-fill"></i>
+                                    <span class="text-truncate flex-grow-1" style="min-width: 0;">Reports</span>
+                                </a>
+                            </li>
+                            @endcan
+
+                            @canany(['target-view', 'target-view-all'])
+                            <li class="nav-item">
+                                <a class="nav-link {{ $current === 'targets.index' ? 'active' : '' }}" href="{{ route('targets.index') }}">
+                                    <i class="bi bi-award-fill"></i>
+                                    <span class="text-truncate flex-grow-1" style="min-width: 0;">Targets &amp; Progress</span>
+                                </a>
+                            </li>
+                            @endcanany
+                        </ul>
+                    </div>
+                </li>
                 @endcanany
 
-                {{-- ── COMMERCE & SALES ─────────────────────────── --}}
-                @canany(['product-view', 'category-view', 'brand-view', 'productattribute-view', 'unitofmeasure-view', 'taxrate-view', 'hsncode-view', 'orders.view', 'invoices.view', 'payments.view', 'returns.view', 'refunds.view', 'credit-notes.view', 'complaints.view', 'coupon-view', 'promotions-view'])
+                @canany(['customer-view', 'village-view', 'calltag-view', 'settings-view', 'orders.view', 'invoices.view', 'payments.view', 'returns.view', 'refunds.view', 'credit-notes.view', 'complaints.view', 'orderreason-view', 'promotions-view', 'coupon-view'])
                 <li class="nav-item sidebar-section-label mt-3">
-                    <small class="text-muted px-3 text-uppercase fw-bold">Products &amp; Sales</small>
+                    <small class="text-muted px-3 text-uppercase fw-bold">Sales &amp; Customers</small>
                 </li>
                 @endcanany
 
-                {{-- Catalog Management Dropdown --}}
-                @canany(['product-view', 'category-view', 'brand-view', 'productattribute-view', 'unitofmeasure-view', 'taxrate-view', 'hsncode-view'])
+                @canany(['customer-view', 'village-view', 'calltag-view', 'settings-view'])
                 <li class="nav-item">
-                    <a class="nav-link {{ in_array($current, ['catalog.products', 'catalog.categories', 'catalog.brands', 'catalog.attributes', 'catalog.uom', 'catalog.tax-rates', 'catalog.hsn-codes']) ? 'active' : 'collapsed' }}"
+                    <a class="nav-link {{ in_array($current, ['customers', 'villages', 'call-tags.index', 'customer-settings.index']) ? 'active' : 'collapsed' }}"
+                       href="#"
+                       data-bs-toggle="collapse"
+                       data-bs-target="#crmSubmenu"
+                       aria-expanded="{{ in_array($current, ['customers', 'villages', 'call-tags.index', 'customer-settings.index']) ? 'true' : 'false' }}"
+                       aria-controls="crmSubmenu">
+                        <i class="bi bi-people-fill"></i>
+                        <span class="text-truncate flex-grow-1" style="min-width: 0;">Customers</span>
+                        <i class="bi bi-chevron-down ms-auto"></i>
+                    </a>
+                    <div class="collapse {{ in_array($current, ['customers', 'villages', 'call-tags.index', 'customer-settings.index']) ? 'show' : '' }}" id="crmSubmenu">
+                        <ul class="nav nav-submenu">
+                            @can('customer-view')
+                            <li class="nav-item">
+                                <a class="nav-link {{ $current === 'customers' ? 'active' : '' }}" href="{{ route('customers') }}">
+                                    <i class="bi bi-person-lines-fill"></i>
+                                    <span class="text-truncate flex-grow-1" style="min-width: 0;">Customers</span>
+                                </a>
+                            </li>
+                            @endcan
+                            @can('village-view')
+                            <li class="nav-item">
+                                <a class="nav-link {{ $current === 'villages' ? 'active' : '' }}" href="{{ route('villages') }}">
+                                    <i class="bi bi-geo-alt-fill"></i>
+                                    <span class="text-truncate flex-grow-1" style="min-width: 0;">Village Directory</span>
+                                </a>
+                            </li>
+                            @endcan
+                            @can('calltag-view')
+                            <li class="nav-item">
+                                <a class="nav-link {{ $current === 'call-tags.index' ? 'active' : '' }}" href="{{ route('call-tags.index') }}">
+                                    <i class="bi bi-tags"></i>
+                                    <span class="text-truncate flex-grow-1" style="min-width: 0;">Call Labels</span>
+                                </a>
+                            </li>
+                            @endcan
+                            @can('settings-view')
+                            <li class="nav-item">
+                                <a class="nav-link {{ $current === 'customer-settings.index' ? 'active' : '' }}" href="{{ route('customer-settings.index') }}">
+                                    <i class="bi bi-gear-wide-connected"></i>
+                                    <span class="text-truncate flex-grow-1" style="min-width: 0;">Customer Settings</span>
+                                </a>
+                            </li>
+                            @endcan
+                        </ul>
+                    </div>
+                </li>
+                @endcanany
+
+                @canany(['orders.view', 'invoices.view', 'payments.view', 'returns.view', 'refunds.view', 'credit-notes.view', 'complaints.view', 'orderreason-view'])
+                <li class="nav-item">
+                    <a class="nav-link {{ in_array($current, ['orders', 'invoices.index', 'payments.index', 'returns.index', 'refunds.index', 'credit-notes.index', 'complaints.index', 'order.reasons']) ? 'active' : 'collapsed' }}"
+                       href="#"
+                       data-bs-toggle="collapse"
+                       data-bs-target="#orderManagementSubmenu"
+                       aria-expanded="{{ in_array($current, ['orders', 'invoices.index', 'payments.index', 'returns.index', 'refunds.index', 'credit-notes.index', 'complaints.index', 'order.reasons']) ? 'true' : 'false' }}"
+                       aria-controls="orderManagementSubmenu">
+                        <i class="bi bi-cart-check-fill"></i>
+                        <span class="text-truncate flex-grow-1" style="min-width: 0;">Orders &amp; Payments</span>
+                        <i class="bi bi-chevron-down ms-auto"></i>
+                    </a>
+                    <div class="collapse {{ in_array($current, ['orders', 'invoices.index', 'payments.index', 'returns.index', 'refunds.index', 'credit-notes.index', 'complaints.index', 'order.reasons']) ? 'show' : '' }}" id="orderManagementSubmenu">
+                        <ul class="nav nav-submenu">
+                            @can('orders.view')
+                            <li class="nav-item">
+                                <a class="nav-link {{ $current === 'orders' ? 'active' : '' }}" href="{{ route('orders') }}">
+                                    <i class="bi bi-bag-check-fill"></i>
+                                    <span class="text-truncate flex-grow-1" style="min-width: 0;">Orders</span>
+                                </a>
+                            </li>
+                            @endcan
+                            @can('invoices.view')
+                            <li class="nav-item">
+                                <a class="nav-link {{ $current === 'invoices.index' ? 'active' : '' }}" href="{{ route('invoices.index') }}">
+                                    <i class="bi bi-receipt"></i>
+                                    <span class="text-truncate flex-grow-1" style="min-width: 0;">Invoices</span>
+                                </a>
+                            </li>
+                            @endcan
+                            @can('payments.view')
+                            <li class="nav-item">
+                                <a class="nav-link {{ $current === 'payments.index' ? 'active' : '' }}" href="{{ route('payments.index') }}">
+                                    <i class="bi bi-credit-card"></i>
+                                    <span class="text-truncate flex-grow-1" style="min-width: 0;">Payments</span>
+                                </a>
+                            </li>
+                            @endcan
+                            @can('returns.view')
+                            <li class="nav-item">
+                                <a class="nav-link {{ $current === 'returns.index' ? 'active' : '' }}" href="{{ route('returns.index') }}">
+                                    <i class="bi bi-arrow-return-left"></i>
+                                    <span class="text-truncate flex-grow-1" style="min-width: 0;">Product Returns</span>
+                                </a>
+                            </li>
+                            @endcan
+                            @can('refunds.view')
+                            <li class="nav-item">
+                                <a class="nav-link {{ $current === 'refunds.index' ? 'active' : '' }}" href="{{ route('refunds.index') }}">
+                                    <i class="bi bi-cash-coin"></i>
+                                    <span class="text-truncate flex-grow-1" style="min-width: 0;">Refunds</span>
+                                </a>
+                            </li>
+                            @endcan
+                            @can('credit-notes.view')
+                            <li class="nav-item">
+                                <a class="nav-link {{ $current === 'credit-notes.index' ? 'active' : '' }}" href="{{ route('credit-notes.index') }}">
+                                    <i class="bi bi-receipt-cutoff"></i>
+                                    <span class="text-truncate flex-grow-1" style="min-width: 0;">Credit Notes</span>
+                                </a>
+                            </li>
+                            @endcan
+                            @can('complaints.view')
+                            <li class="nav-item">
+                                <a class="nav-link {{ $current === 'complaints.index' ? 'active' : '' }}" href="{{ route('complaints.index') }}">
+                                    <i class="bi bi-headset"></i>
+                                    <span class="text-truncate flex-grow-1" style="min-width: 0;">Customer Complaints</span>
+                                </a>
+                            </li>
+                            @endcan
+                            @can('orderreason-view')
+                            <li class="nav-item">
+                                <a class="nav-link {{ $current === 'order.reasons' ? 'active' : '' }}" href="{{ route('order.reasons') }}">
+                                    <i class="bi bi-list-task"></i>
+                                    <span class="text-truncate flex-grow-1" style="min-width: 0;">Order Reasons</span>
+                                </a>
+                            </li>
+                            @endcan
+                        </ul>
+                    </div>
+                </li>
+                @endcanany
+
+                @canany(['promotions-view', 'coupon-view'])
+                <li class="nav-item">
+                    <a class="nav-link {{ in_array($current, ['promotions.offers', 'promotions.coupons', 'referrals.programs.index']) ? 'active' : 'collapsed' }}"
+                       href="#"
+                       data-bs-toggle="collapse"
+                       data-bs-target="#marketingSubmenu"
+                       aria-expanded="{{ in_array($current, ['promotions.offers', 'promotions.coupons', 'referrals.programs.index']) ? 'true' : 'false' }}"
+                       aria-controls="marketingSubmenu">
+                        <i class="bi bi-megaphone-fill"></i>
+                        <span class="text-truncate flex-grow-1" style="min-width: 0;">Offers &amp; Promotions</span>
+                        <i class="bi bi-chevron-down ms-auto"></i>
+                    </a>
+                    <div class="collapse {{ in_array($current, ['promotions.offers', 'promotions.coupons', 'referrals.programs.index']) ? 'show' : '' }}" id="marketingSubmenu">
+                        <ul class="nav nav-submenu">
+                            @can('promotions-view')
+                            <li class="nav-item">
+                                <a class="nav-link {{ $current === 'promotions.offers' ? 'active' : '' }}" href="{{ route('promotions.offers') }}">
+                                    <i class="bi bi-star-fill"></i>
+                                    <span class="text-truncate flex-grow-1" style="min-width: 0;">Offers</span>
+                                </a>
+                            </li>
+                            @endcan
+                            @can('coupon-view')
+                            <li class="nav-item">
+                                <a class="nav-link {{ $current === 'promotions.coupons' ? 'active' : '' }}" href="{{ route('promotions.coupons') }}">
+                                    <i class="bi bi-ticket-perforated-fill"></i>
+                                    <span class="text-truncate flex-grow-1" style="min-width: 0;">Discount Coupons</span>
+                                </a>
+                            </li>
+                            @endcan
+                            @can('promotions-view')
+                            <li class="nav-item">
+                                <a class="nav-link {{ $current === 'referrals.programs.index' ? 'active' : '' }}" href="{{ route('referrals.programs.index') }}">
+                                    <i class="bi bi-diagram-3-fill"></i>
+                                    <span class="text-truncate flex-grow-1" style="min-width: 0;">Customer Referrals</span>
+                                </a>
+                            </li>
+                            @endcan
+                        </ul>
+                    </div>
+                </li>
+                @endcanany
+
+                @canany(['product-view', 'category-view', 'brand-view', 'productattribute-view', 'unitofmeasure-view', 'hsncode-view', 'taxrate-view', 'warehouse-dashboard-view', 'stockmanagement-view', 'stocktransfer-view', 'inventoryadjustment-view'])
+                <li class="nav-item sidebar-section-label mt-3">
+                    <small class="text-muted px-3 text-uppercase fw-bold">Catalog &amp; Inventory</small>
+                </li>
+                @endcanany
+
+                @canany(['product-view', 'category-view', 'brand-view', 'productattribute-view', 'unitofmeasure-view', 'hsncode-view', 'taxrate-view'])
+                <li class="nav-item">
+                    <a class="nav-link {{ in_array($current, ['catalog.products', 'catalog.categories', 'catalog.brands', 'catalog.attributes', 'catalog.uom', 'catalog.hsn-codes', 'catalog.tax-rates']) ? 'active' : 'collapsed' }}"
                        href="#"
                        data-bs-toggle="collapse"
                        data-bs-target="#catalogSubmenu"
-                       aria-expanded="{{ in_array($current, ['catalog.products', 'catalog.categories', 'catalog.brands', 'catalog.attributes', 'catalog.uom', 'catalog.tax-rates', 'catalog.hsn-codes']) ? 'true' : 'false' }}"
+                       aria-expanded="{{ in_array($current, ['catalog.products', 'catalog.categories', 'catalog.brands', 'catalog.attributes', 'catalog.uom', 'catalog.hsn-codes', 'catalog.tax-rates']) ? 'true' : 'false' }}"
                        aria-controls="catalogSubmenu">
                         <i class="bi bi-shop-window"></i>
                         <span class="text-truncate flex-grow-1" style="min-width: 0;">Product Catalog</span>
                         <i class="bi bi-chevron-down ms-auto"></i>
                     </a>
-                    <div class="collapse {{ in_array($current, ['catalog.products', 'catalog.categories', 'catalog.brands', 'catalog.attributes', 'catalog.uom', 'catalog.tax-rates', 'catalog.hsn-codes']) ? 'show' : '' }}" id="catalogSubmenu">
+                    <div class="collapse {{ in_array($current, ['catalog.products', 'catalog.categories', 'catalog.brands', 'catalog.attributes', 'catalog.uom', 'catalog.hsn-codes', 'catalog.tax-rates']) ? 'show' : '' }}" id="catalogSubmenu">
                         <ul class="nav nav-submenu">
                             @can('product-view')
                             <li class="nav-item">
@@ -166,14 +358,6 @@
                                 </a>
                             </li>
                             @endcan
-                            @can('taxrate-view')
-                            <li class="nav-item">
-                                <a class="nav-link {{ $current === 'catalog.tax-rates' ? 'active' : '' }}" href="{{ route('catalog.tax-rates') }}">
-                                    <i class="bi bi-percent"></i>
-                                    <span class="text-truncate flex-grow-1" style="min-width: 0;">Tax Rates</span>
-                                </a>
-                            </li>
-                            @endcan
                             @can('hsncode-view')
                             <li class="nav-item">
                                 <a class="nav-link {{ $current === 'catalog.hsn-codes' ? 'active' : '' }}" href="{{ route('catalog.hsn-codes') }}">
@@ -182,79 +366,11 @@
                                 </a>
                             </li>
                             @endcan
-                        </ul>
-                    </div>
-                </li>
-                @endcanany
-
-                {{-- Order Management Dropdown --}}
-                @canany(['orders.view', 'invoices.view', 'payments.view', 'returns.view', 'refunds.view', 'credit-notes.view', 'complaints.view'])
-                <li class="nav-item">
-                    <a class="nav-link {{ in_array($current, ['orders', 'invoices.index', 'payments.index', 'returns.index', 'refunds.index', 'credit-notes.index', 'complaints.index']) ? 'active' : 'collapsed' }}"
-                       href="#"
-                       data-bs-toggle="collapse"
-                       data-bs-target="#orderManagementSubmenu"
-                       aria-expanded="{{ in_array($current, ['orders', 'invoices.index', 'payments.index', 'returns.index', 'refunds.index', 'credit-notes.index', 'complaints.index']) ? 'true' : 'false' }}"
-                       aria-controls="orderManagementSubmenu">
-                        <i class="bi bi-cart-check-fill"></i>
-                        <span class="text-truncate flex-grow-1" style="min-width: 0;">Orders &amp; Payments</span>
-                        <i class="bi bi-chevron-down ms-auto"></i>
-                    </a>
-                    <div class="collapse {{ in_array($current, ['orders', 'invoices.index', 'payments.index', 'returns.index', 'refunds.index', 'credit-notes.index', 'complaints.index']) ? 'show' : '' }}" id="orderManagementSubmenu">
-                        <ul class="nav nav-submenu">
-                            @can('orders.view')
+                            @can('taxrate-view')
                             <li class="nav-item">
-                                <a class="nav-link {{ $current === 'orders' ? 'active' : '' }}" href="{{ route('orders') }}">
-                                    <i class="bi bi-bag-check-fill"></i>
-                                    <span class="text-truncate flex-grow-1" style="min-width: 0;">Orders</span>
-                                </a>
-                            </li>
-                            @endcan
-                            @can('invoices.view')
-                            <li class="nav-item">
-                                <a class="nav-link {{ $current === 'invoices.index' ? 'active' : '' }}" href="{{ route('invoices.index') }}">
-                                    <i class="bi bi-receipt"></i>
-                                    <span class="text-truncate flex-grow-1" style="min-width: 0;">Invoices</span>
-                                </a>
-                            </li>
-                            @endcan
-                            @can('payments.view')
-                            <li class="nav-item">
-                                <a class="nav-link {{ $current === 'payments.index' ? 'active' : '' }}" href="{{ route('payments.index') }}">
-                                    <i class="bi bi-credit-card"></i>
-                                    <span class="text-truncate flex-grow-1" style="min-width: 0;">Payments</span>
-                                </a>
-                            </li>
-                            @endcan
-                            @can('returns.view')
-                            <li class="nav-item">
-                                <a class="nav-link {{ $current === 'returns.index' ? 'active' : '' }}" href="{{ route('returns.index') }}">
-                                    <i class="bi bi-arrow-return-left"></i>
-                                    <span class="text-truncate flex-grow-1" style="min-width: 0;">Product Returns</span>
-                                </a>
-                            </li>
-                            @endcan
-                            @can('complaints.view')
-                            <li class="nav-item">
-                                <a class="nav-link {{ $current === 'complaints.index' ? 'active' : '' }}" href="{{ route('complaints.index') }}">
-                                    <i class="bi bi-headset"></i>
-                                    <span class="text-truncate flex-grow-1" style="min-width: 0;">Customer Complaints</span>
-                                </a>
-                            </li>
-                            @endcan
-                            @can('refunds.view')
-                            <li class="nav-item">
-                                <a class="nav-link {{ $current === 'refunds.index' ? 'active' : '' }}" href="{{ route('refunds.index') }}">
-                                    <i class="bi bi-cash-coin"></i>
-                                    <span class="text-truncate flex-grow-1" style="min-width: 0;">Refunds</span>
-                                </a>
-                            </li>
-                            @endcan
-                            @can('credit-notes.view')
-                            <li class="nav-item">
-                                <a class="nav-link {{ $current === 'credit-notes.index' ? 'active' : '' }}" href="{{ route('credit-notes.index') }}">
-                                    <i class="bi bi-receipt-cutoff"></i>
-                                    <span class="text-truncate flex-grow-1" style="min-width: 0;">Credit Notes</span>
+                                <a class="nav-link {{ $current === 'catalog.tax-rates' ? 'active' : '' }}" href="{{ route('catalog.tax-rates') }}">
+                                    <i class="bi bi-percent"></i>
+                                    <span class="text-truncate flex-grow-1" style="min-width: 0;">Tax Rates</span>
                                 </a>
                             </li>
                             @endcan
@@ -263,101 +379,25 @@
                 </li>
                 @endcanany
 
-                {{-- Marketing & Promotions Dropdown --}}
-                @canany(['coupon-view', 'promotions-view'])
+                @canany(['warehouse-dashboard-view', 'stockmanagement-view', 'stocktransfer-view', 'inventoryadjustment-view'])
                 <li class="nav-item">
-                    <a class="nav-link {{ in_array($current, ['promotions.coupons', 'promotions.offers', 'referrals.programs.index']) ? 'active' : 'collapsed' }}"
-                       href="#"
-                       data-bs-toggle="collapse"
-                       data-bs-target="#marketingSubmenu"
-                       aria-expanded="{{ in_array($current, ['promotions.coupons', 'promotions.offers', 'referrals.programs.index']) ? 'true' : 'false' }}"
-                       aria-controls="marketingSubmenu">
-                        <i class="bi bi-megaphone-fill"></i>
-                        <span class="text-truncate flex-grow-1" style="min-width: 0;">Offers &amp; Promotions</span>
-                        <i class="bi bi-chevron-down ms-auto"></i>
-                    </a>
-                    <div class="collapse {{ in_array($current, ['promotions.coupons', 'promotions.offers', 'referrals.programs.index']) ? 'show' : '' }}" id="marketingSubmenu">
-                        <ul class="nav nav-submenu">
-                            @can('promotions-view')
-                            <li class="nav-item">
-                                <a class="nav-link {{ $current === 'promotions.offers' ? 'active' : '' }}" href="{{ route('promotions.offers') }}">
-                                    <i class="bi bi-star-fill"></i>
-                                    <span class="text-truncate flex-grow-1" style="min-width: 0;">Offers</span>
-                                </a>
-                            </li>
-                            @endcan
-                            @can('coupon-view')
-                            <li class="nav-item">
-                                <a class="nav-link {{ $current === 'promotions.coupons' ? 'active' : '' }}" href="{{ route('promotions.coupons') }}">
-                                    <i class="bi bi-ticket-perforated-fill"></i>
-                                    <span class="text-truncate flex-grow-1" style="min-width: 0;">Discount Coupons</span>
-                                </a>
-                            </li>
-                            @endcan
-                            @can('promotions-view')
-                            <li class="nav-item">
-                                <a class="nav-link {{ $current === 'referrals.programs.index' ? 'active' : '' }}" href="{{ route('referrals.programs.index') }}">
-                                    <i class="bi bi-diagram-3-fill"></i>
-                                    <span class="text-truncate flex-grow-1" style="min-width: 0;">Customer Referrals</span>
-                                </a>
-                            </li>
-                            @endcan
-                        </ul>
-                    </div>
-                </li>
-                @endcanany
-
-                {{-- ── SUPPLY CHAIN ─────────────────────────── --}}
-                @canany(['supplier-view', 'purchaseorder-view', 'goodsreceipt-view', 'stockmanagement-view', 'stocktransfer-view', 'inventoryadjustment-view', 'warehouse-dashboard-view', 'shipping-view', 'warehouse-view'])
-                <li class="nav-item sidebar-section-label mt-3">
-                    <small class="text-muted px-3 text-uppercase fw-bold">Stock &amp; Shipping</small>
-                </li>
-                @endcanany
-
-                {{-- Procurement & Inventory Dropdown --}}
-                @canany(['supplier-view', 'purchaseorder-view', 'goodsreceipt-view', 'stockmanagement-view', 'stocktransfer-view', 'inventoryadjustment-view', 'warehouse-dashboard-view'])
-                <li class="nav-item">
-                    <a class="nav-link {{ in_array($current, ['inventory.dashboard', 'procurement.suppliers.index', 'procurement.purchase-orders.index', 'procurement.goods-receipts.index', 'inventory.stock-management', 'inventory.stock-transfers', 'inventory.adjustments']) ? 'active' : 'collapsed' }}"
+                    <a class="nav-link {{ in_array($current, ['inventory.dashboard', 'inventory.stock-management', 'inventory.stock-transfers', 'inventory.adjustments']) ? 'active' : 'collapsed' }}"
                        href="#"
                        data-bs-toggle="collapse"
                        data-bs-target="#inventorySubmenu"
-                       aria-expanded="{{ in_array($current, ['inventory.dashboard', 'procurement.suppliers.index', 'procurement.purchase-orders.index', 'procurement.goods-receipts.index', 'inventory.stock-management', 'inventory.stock-transfers', 'inventory.adjustments']) ? 'true' : 'false' }}"
+                       aria-expanded="{{ in_array($current, ['inventory.dashboard', 'inventory.stock-management', 'inventory.stock-transfers', 'inventory.adjustments']) ? 'true' : 'false' }}"
                        aria-controls="inventorySubmenu">
                         <i class="bi bi-archive-fill"></i>
-                        <span class="text-truncate flex-grow-1" style="min-width: 0;">Purchasing &amp; Stock</span>
+                        <span class="text-truncate flex-grow-1" style="min-width: 0;">Inventory &amp; Stock</span>
                         <i class="bi bi-chevron-down ms-auto"></i>
                     </a>
-                    <div class="collapse {{ in_array($current, ['inventory.dashboard', 'procurement.suppliers.index', 'procurement.purchase-orders.index', 'procurement.goods-receipts.index', 'inventory.stock-management', 'inventory.stock-transfers', 'inventory.adjustments']) ? 'show' : '' }}" id="inventorySubmenu">
+                    <div class="collapse {{ in_array($current, ['inventory.dashboard', 'inventory.stock-management', 'inventory.stock-transfers', 'inventory.adjustments']) ? 'show' : '' }}" id="inventorySubmenu">
                         <ul class="nav nav-submenu">
                             @can('warehouse-dashboard-view')
                             <li class="nav-item">
                                 <a class="nav-link {{ $current === 'inventory.dashboard' ? 'active' : '' }}" href="{{ route('inventory.dashboard') }}">
                                     <i class="bi bi-buildings"></i>
                                     <span class="text-truncate flex-grow-1" style="min-width: 0;">Warehouse Dashboard</span>
-                                </a>
-                            </li>
-                            @endcan
-                            @can('supplier-view')
-                            <li class="nav-item">
-                                <a class="nav-link {{ $current === 'procurement.suppliers.index' ? 'active' : '' }}" href="{{ route('procurement.suppliers.index') }}">
-                                    <i class="bi bi-truck-flatbed"></i>
-                                    <span class="text-truncate flex-grow-1" style="min-width: 0;">Suppliers</span>
-                                </a>
-                            </li>
-                            @endcan
-                            @can('purchaseorder-view')
-                            <li class="nav-item">
-                                <a class="nav-link {{ $current === 'procurement.purchase-orders.index' ? 'active' : '' }}" href="{{ route('procurement.purchase-orders.index') }}">
-                                    <i class="bi bi-receipt"></i>
-                                    <span class="text-truncate flex-grow-1" style="min-width: 0;">Purchase Orders</span>
-                                </a>
-                            </li>
-                            @endcan
-                            @can('goodsreceipt-view')
-                            <li class="nav-item">
-                                <a class="nav-link {{ $current === 'procurement.goods-receipts.index' ? 'active' : '' }}" href="{{ route('procurement.goods-receipts.index') }}">
-                                    <i class="bi bi-clipboard-check"></i>
-                                    <span class="text-truncate flex-grow-1" style="min-width: 0;">Stock Received</span>
                                 </a>
                             </li>
                             @endcan
@@ -390,20 +430,68 @@
                 </li>
                 @endcanany
 
-                {{-- Logistics & Warehouses Dropdown --}}
-                @canany(['shipping-view', 'warehouse-view'])
+                @canany(['supplier-view', 'purchaseorder-view', 'goodsreceipt-view', 'warehouse-view', 'shipping-view'])
+                <li class="nav-item sidebar-section-label mt-3">
+                    <small class="text-muted px-3 text-uppercase fw-bold">Purchasing &amp; Shipping</small>
+                </li>
+                @endcanany
+
+                @canany(['supplier-view', 'purchaseorder-view', 'goodsreceipt-view'])
                 <li class="nav-item">
-                    <a class="nav-link {{ in_array($current, ['shipping.shipments', 'shipping.services', 'catalog.warehouses']) ? 'active' : 'collapsed' }}"
+                    <a class="nav-link {{ in_array($current, ['procurement.suppliers.index', 'procurement.purchase-orders.index', 'procurement.goods-receipts.index']) ? 'active' : 'collapsed' }}"
+                       href="#"
+                       data-bs-toggle="collapse"
+                       data-bs-target="#procurementSubmenu"
+                       aria-expanded="{{ in_array($current, ['procurement.suppliers.index', 'procurement.purchase-orders.index', 'procurement.goods-receipts.index']) ? 'true' : 'false' }}"
+                       aria-controls="procurementSubmenu">
+                        <i class="bi bi-truck-flatbed"></i>
+                        <span class="text-truncate flex-grow-1" style="min-width: 0;">Purchasing</span>
+                        <i class="bi bi-chevron-down ms-auto"></i>
+                    </a>
+                    <div class="collapse {{ in_array($current, ['procurement.suppliers.index', 'procurement.purchase-orders.index', 'procurement.goods-receipts.index']) ? 'show' : '' }}" id="procurementSubmenu">
+                        <ul class="nav nav-submenu">
+                            @can('supplier-view')
+                            <li class="nav-item">
+                                <a class="nav-link {{ $current === 'procurement.suppliers.index' ? 'active' : '' }}" href="{{ route('procurement.suppliers.index') }}">
+                                    <i class="bi bi-truck-flatbed"></i>
+                                    <span class="text-truncate flex-grow-1" style="min-width: 0;">Suppliers</span>
+                                </a>
+                            </li>
+                            @endcan
+                            @can('purchaseorder-view')
+                            <li class="nav-item">
+                                <a class="nav-link {{ $current === 'procurement.purchase-orders.index' ? 'active' : '' }}" href="{{ route('procurement.purchase-orders.index') }}">
+                                    <i class="bi bi-receipt"></i>
+                                    <span class="text-truncate flex-grow-1" style="min-width: 0;">Purchase Orders</span>
+                                </a>
+                            </li>
+                            @endcan
+                            @can('goodsreceipt-view')
+                            <li class="nav-item">
+                                <a class="nav-link {{ $current === 'procurement.goods-receipts.index' ? 'active' : '' }}" href="{{ route('procurement.goods-receipts.index') }}">
+                                    <i class="bi bi-clipboard-check"></i>
+                                    <span class="text-truncate flex-grow-1" style="min-width: 0;">Stock Received</span>
+                                </a>
+                            </li>
+                            @endcan
+                        </ul>
+                    </div>
+                </li>
+                @endcanany
+
+                @canany(['warehouse-view', 'shipping-view'])
+                <li class="nav-item">
+                    <a class="nav-link {{ in_array($current, ['catalog.warehouses', 'shipping.shipments', 'shipping.services', 'shipping.settings']) ? 'active' : 'collapsed' }}"
                        href="#"
                        data-bs-toggle="collapse"
                        data-bs-target="#shippingSubmenu"
-                       aria-expanded="{{ in_array($current, ['shipping.shipments', 'shipping.services', 'catalog.warehouses']) ? 'true' : 'false' }}"
+                       aria-expanded="{{ in_array($current, ['catalog.warehouses', 'shipping.shipments', 'shipping.services', 'shipping.settings']) ? 'true' : 'false' }}"
                        aria-controls="shippingSubmenu">
                         <i class="bi bi-truck"></i>
                         <span class="text-truncate flex-grow-1" style="min-width: 0;">Warehouses &amp; Shipping</span>
                         <i class="bi bi-chevron-down ms-auto"></i>
                     </a>
-                    <div class="collapse {{ in_array($current, ['shipping.shipments', 'shipping.services', 'catalog.warehouses']) ? 'show' : '' }}" id="shippingSubmenu">
+                    <div class="collapse {{ in_array($current, ['catalog.warehouses', 'shipping.shipments', 'shipping.services', 'shipping.settings']) ? 'show' : '' }}" id="shippingSubmenu">
                         <ul class="nav nav-submenu">
                             @can('warehouse-view')
                             <li class="nav-item">
@@ -420,12 +508,16 @@
                                     <span class="text-truncate flex-grow-1" style="min-width: 0;">Shipment Tracking</span>
                                 </a>
                             </li>
+                            @endcan
+                            @can('shipping-view')
                             <li class="nav-item">
                                 <a class="nav-link {{ $current === 'shipping.services' ? 'active' : '' }}" href="{{ route('shipping.services') }}">
                                     <i class="bi bi-gear-wide-connected"></i>
                                     <span class="text-truncate flex-grow-1" style="min-width: 0;">Delivery Services</span>
                                 </a>
                             </li>
+                            @endcan
+                            @can('shipping-view')
                             <li class="nav-item">
                                 <a class="nav-link {{ $current === 'shipping.settings' ? 'active' : '' }}" href="{{ route('shipping.settings') }}">
                                     <i class="bi bi-sliders"></i>
@@ -438,44 +530,26 @@
                 </li>
                 @endcanany
 
-                {{-- ── ADMINISTRATION ─────────────────────────────── --}}
-                @canany(['user-view', 'role-view', 'permission-view', 'team-view', 'department-view', 'attendance-view', 'leave-view', 'orderreason-view', 'settings-view'])
+                @canany(['user-view', 'team-view', 'department-view', 'role-view', 'permission-view', 'attendance-view', 'leave-view'])
                 <li class="nav-item sidebar-section-label mt-3">
-                    <small class="text-muted px-3 text-uppercase fw-bold">Administration</small>
+                    <small class="text-muted px-3 text-uppercase fw-bold">People &amp; Organisation</small>
                 </li>
                 @endcanany
 
-                {{-- CRM & People Dropdown --}}
-                @canany(['user-view', 'role-view', 'permission-view', 'team-view', 'customer-view', 'settings-view', 'department-view'])
+                @canany(['user-view', 'team-view', 'department-view', 'role-view', 'permission-view'])
                 <li class="nav-item">
-                    <a class="nav-link {{ in_array($current, ['users', 'roles-permissions', 'teams', 'customers', 'customer-settings.index', 'departments']) ? 'active' : 'collapsed' }}"
+                    <a class="nav-link {{ in_array($current, ['users', 'teams', 'departments', 'roles-permissions']) ? 'active' : 'collapsed' }}"
                        href="#"
                        data-bs-toggle="collapse"
-                       data-bs-target="#crmSubmenu"
-                       aria-expanded="{{ in_array($current, ['users', 'roles-permissions', 'teams', 'customers', 'customer-settings.index', 'departments']) ? 'true' : 'false' }}"
-                       aria-controls="crmSubmenu">
+                       data-bs-target="#peopleSubmenu"
+                       aria-expanded="{{ in_array($current, ['users', 'teams', 'departments', 'roles-permissions']) ? 'true' : 'false' }}"
+                       aria-controls="peopleSubmenu">
                         <i class="bi bi-people-fill"></i>
-                        <span class="text-truncate flex-grow-1" style="min-width: 0;">Customers &amp; Users</span>
+                        <span class="text-truncate flex-grow-1" style="min-width: 0;">Users &amp; Organisation</span>
                         <i class="bi bi-chevron-down ms-auto"></i>
                     </a>
-                    <div class="collapse {{ in_array($current, ['users', 'roles-permissions', 'teams', 'customers', 'customer-settings.index', 'departments']) ? 'show' : '' }}" id="crmSubmenu">
+                    <div class="collapse {{ in_array($current, ['users', 'teams', 'departments', 'roles-permissions']) ? 'show' : '' }}" id="peopleSubmenu">
                         <ul class="nav nav-submenu">
-                            @can('customer-view')
-                            <li class="nav-item">
-                                <a class="nav-link {{ $current === 'customers' ? 'active' : '' }}" href="{{ route('customers') }}">
-                                    <i class="bi bi-person-lines-fill"></i>
-                                    <span class="text-truncate flex-grow-1" style="min-width: 0;">Customers</span>
-                                </a>
-                            </li>
-                            @endcan
-                            @can('settings-view')
-                            <li class="nav-item">
-                                <a class="nav-link {{ $current === 'customer-settings.index' ? 'active' : '' }}" href="{{ route('customer-settings.index') }}">
-                                    <i class="bi bi-gear-wide-connected"></i>
-                                    <span class="text-truncate flex-grow-1" style="min-width: 0;">Customer Settings</span>
-                                </a>
-                            </li>
-                            @endcan
                             @can('user-view')
                             <li class="nav-item">
                                 <a class="nav-link {{ $current === 'users' ? 'active' : '' }}" href="{{ route('users') }}">
@@ -484,14 +558,6 @@
                                 </a>
                             </li>
                             @endcan
-                            @canany(['role-view', 'permission-view'])
-                            <li class="nav-item">
-                                <a class="nav-link {{ $current === 'roles-permissions' ? 'active' : '' }}" href="{{ route('roles-permissions') }}">
-                                    <i class="bi bi-shield-lock-fill"></i>
-                                    <span class="text-truncate flex-grow-1" style="min-width: 0;">Roles &amp; Access</span>
-                                </a>
-                            </li>
-                            @endcanany
                             @can('team-view')
                             <li class="nav-item">
                                 <a class="nav-link {{ $current === 'teams' ? 'active' : '' }}" href="{{ route('teams') }}">
@@ -508,12 +574,19 @@
                                 </a>
                             </li>
                             @endcan
+                            @canany(['role-view', 'permission-view'])
+                            <li class="nav-item">
+                                <a class="nav-link {{ $current === 'roles-permissions' ? 'active' : '' }}" href="{{ route('roles-permissions') }}">
+                                    <i class="bi bi-shield-lock-fill"></i>
+                                    <span class="text-truncate flex-grow-1" style="min-width: 0;">Roles &amp; Access</span>
+                                </a>
+                            </li>
+                            @endcanany
                         </ul>
                     </div>
                 </li>
                 @endcanany
 
-                {{-- Time Management Dropdown --}}
                 @canany(['attendance-view', 'leave-view'])
                 <li class="nav-item">
                     <a class="nav-link {{ in_array($current, ['attendances', 'leaves']) ? 'active' : 'collapsed' }}"
@@ -549,87 +622,25 @@
                 </li>
                 @endcanany
 
-                <li class="nav-item"><a class="nav-link {{ $current === 'security' ? 'active' : '' }}" href="{{ route('security') }}"><i class="bi bi-shield-fill-check"></i><span>My Account Security</span></a></li>
-
-                {{-- System Settings Dropdown --}}
-                @canany(['village-view', 'orderreason-view', 'calltag-view', 'files-view', 'audit-log-view', 'security-mail-view'])
-                <li class="nav-item">
-                    <a class="nav-link {{ in_array($current, ['villages', 'order.reasons', 'call-tags.index', 'admin.audit-logs.index', 'security', 'files']) ? 'active' : 'collapsed' }}"
-                       href="#"
-                       data-bs-toggle="collapse"
-                       data-bs-target="#systemSubmenu"
-                       aria-expanded="{{ in_array($current, ['villages', 'order.reasons', 'call-tags.index', 'admin.audit-logs.index', 'security', 'files']) ? 'true' : 'false' }}"
-                       aria-controls="systemSubmenu">
-                        <i class="bi bi-gear-fill"></i>
-                        <span class="text-truncate flex-grow-1" style="min-width: 0;">System Settings</span>
-                        <i class="bi bi-chevron-down ms-auto"></i>
-                    </a>
-                    <div class="collapse {{ in_array($current, ['villages', 'order.reasons', 'call-tags.index', 'admin.audit-logs.index', 'security', 'files']) ? 'show' : '' }}" id="systemSubmenu">
-                        <ul class="nav nav-submenu">
-                            @can('village-view')
-                            <li class="nav-item">
-                                <a class="nav-link {{ $current === 'villages' ? 'active' : '' }}" href="{{ route('villages') }}">
-                                    <i class="bi bi-geo-alt-fill"></i>
-                                    <span class="text-truncate flex-grow-1" style="min-width: 0;">Village Directory</span>
-                                </a>
-                            </li>
-                            @endcan
-                            @can('orderreason-view')
-                            <li class="nav-item">
-                                <a class="nav-link {{ $current === 'order.reasons' ? 'active' : '' }}" href="{{ route('order.reasons') }}">
-                                    <i class="bi bi-list-task"></i>
-                                    <span class="text-truncate flex-grow-1" style="min-width: 0;">Order Reasons</span>
-                                </a>
-                            </li>
-                            @endcan
-                            @can('calltag-view')
-                            <li class="nav-item">
-                                <a class="nav-link {{ $current === 'call-tags.index' ? 'active' : '' }}" href="{{ route('call-tags.index') }}">
-                                    <i class="bi bi-tags"></i>
-                                    <span class="text-truncate flex-grow-1" style="min-width: 0;">Call Labels</span>
-                                </a>
-                            </li>
-                            @endcan
-                            @can('audit-log-view')
-                            <li class="nav-item">
-                                <a class="nav-link {{ $current === 'admin.audit-logs.index' ? 'active' : '' }}" href="{{ route('admin.audit-logs.index') }}">
-                                    <i class="bi bi-journal-medical"></i>
-                                    <span class="text-truncate flex-grow-1" style="min-width: 0;">Activity Logs</span>
-                                </a>
-                            </li>
-                            @endcan
-                            @can('files-view')
-                            <li class="nav-item">
-                                <a class="nav-link {{ $current === 'files' ? 'active' : '' }}" href="{{ route('files') }}">
-                                    <i class="bi bi-folder2-open"></i>
-                                    <span class="text-truncate flex-grow-1" style="min-width: 0;">Files</span>
-                                </a>
-                            </li>
-                            @endcan
-                        </ul>
-                    </div>
-                </li>
-                @endcanany
-
-                @canany(['messages-view', 'calendar-view', 'forms-view', 'settings-view', 'help-view'])
-                {{-- ── WORKSPACE ─────────────────────────────── --}}
+                @canany(['messages-view', 'calendar-view', 'forms-view', 'files-view', 'help-view', 'settings-view'])
                 <li class="nav-item sidebar-section-label mt-3">
                     <small class="text-muted px-3 text-uppercase fw-bold">Workspace</small>
                 </li>
+                @endcanany
 
-                {{-- Utilities & Workspace Dropdown --}}
+                @canany(['messages-view', 'calendar-view', 'forms-view', 'files-view'])
                 <li class="nav-item">
-                    <a class="nav-link {{ in_array($current, ['messages', 'calendar', 'forms', 'settings', 'help']) || Str::startsWith($current, 'elements') ? 'active' : 'collapsed' }}"
+                    <a class="nav-link {{ in_array($current, ['messages', 'calendar', 'forms', 'files']) ? 'active' : 'collapsed' }}"
                        href="#"
                        data-bs-toggle="collapse"
-                       data-bs-target="#toolsSubmenu"
-                       aria-expanded="{{ in_array($current, ['messages', 'calendar', 'forms', 'settings', 'help']) || Str::startsWith($current, 'elements') ? 'true' : 'false' }}"
-                       aria-controls="toolsSubmenu">
-                        <i class="bi bi-wrench-adjustable-circle-fill"></i>
-                        <span class="text-truncate flex-grow-1" style="min-width: 0;">Tools &amp; Support</span>
+                       data-bs-target="#workspaceSubmenu"
+                       aria-expanded="{{ in_array($current, ['messages', 'calendar', 'forms', 'files']) ? 'true' : 'false' }}"
+                       aria-controls="workspaceSubmenu">
+                        <i class="bi bi-folder2-open"></i>
+                        <span class="text-truncate flex-grow-1" style="min-width: 0;">Workspace Tools</span>
                         <i class="bi bi-chevron-down ms-auto"></i>
                     </a>
-                    <div class="collapse {{ in_array($current, ['messages', 'calendar', 'forms', 'settings', 'help']) || Str::startsWith($current, 'elements') ? 'show' : '' }}" id="toolsSubmenu">
+                    <div class="collapse {{ in_array($current, ['messages', 'calendar', 'forms', 'files']) ? 'show' : '' }}" id="workspaceSubmenu">
                         <ul class="nav nav-submenu">
                             @can('messages-view')
                             <li class="nav-item">
@@ -656,20 +667,33 @@
                                 </a>
                             </li>
                             @endcan
-                            @can('settings-view')
+                            @can('files-view')
                             <li class="nav-item">
-                                <a class="nav-link {{ Str::startsWith($current, 'elements') ? 'active' : '' }}" href="{{ route('elements') }}">
-                                    <i class="bi bi-puzzle-fill"></i>
-                                    <span class="text-truncate flex-grow-1" style="min-width: 0;">Interface Components</span>
+                                <a class="nav-link {{ $current === 'files' ? 'active' : '' }}" href="{{ route('files') }}">
+                                    <i class="bi bi-folder2-open"></i>
+                                    <span class="text-truncate flex-grow-1" style="min-width: 0;">Files</span>
                                 </a>
                             </li>
                             @endcan
-                            <li class="nav-item">
-                                <a class="nav-link" href="{{ url('/docs/api') }}" target="_blank">
-                                    <i class="bi bi-file-earmark-code-fill"></i>
-                                    <span class="text-truncate flex-grow-1" style="min-width: 0;">API Documentation</span>
-                                </a>
-                            </li>
+                        </ul>
+                    </div>
+                </li>
+                @endcanany
+
+                @canany(['help-view', 'settings-view', 'messages-view', 'calendar-view', 'forms-view'])
+                <li class="nav-item">
+                    <a class="nav-link {{ (in_array($current, ['help', 'elements']) || Str::startsWith($current, 'elements')) ? 'active' : 'collapsed' }}"
+                       href="#"
+                       data-bs-toggle="collapse"
+                       data-bs-target="#toolsSubmenu"
+                       aria-expanded="{{ (in_array($current, ['help', 'elements']) || Str::startsWith($current, 'elements')) ? 'true' : 'false' }}"
+                       aria-controls="toolsSubmenu">
+                        <i class="bi bi-wrench-adjustable-circle-fill"></i>
+                        <span class="text-truncate flex-grow-1" style="min-width: 0;">Tools &amp; Support</span>
+                        <i class="bi bi-chevron-down ms-auto"></i>
+                    </a>
+                    <div class="collapse {{ (in_array($current, ['help', 'elements']) || Str::startsWith($current, 'elements')) ? 'show' : '' }}" id="toolsSubmenu">
+                        <ul class="nav nav-submenu">
                             @can('help-view')
                             <li class="nav-item">
                                 <a class="nav-link {{ $current === 'help' ? 'active' : '' }}" href="{{ route('help') }}">
@@ -678,10 +702,41 @@
                                 </a>
                             </li>
                             @endcan
+                            @can('settings-view')
+                            <li class="nav-item">
+                                <a class="nav-link {{ Str::startsWith($current, 'elements') ? 'active' : '' }}" href="{{ route('elements') }}">
+                                    <i class="bi bi-puzzle-fill"></i>
+                                    <span class="text-truncate flex-grow-1" style="min-width: 0;">Interface Components</span>
+                                </a>
+                            </li>
+                            @endcan
+                            @canany(['messages-view', 'calendar-view', 'forms-view', 'settings-view', 'help-view'])
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ url('/docs/api') }}" target="_blank">
+                                    <i class="bi bi-file-earmark-code-fill"></i>
+                                    <span class="text-truncate flex-grow-1" style="min-width: 0;">API Documentation</span>
+                                </a>
+                            </li>
+                            @endcanany
                         </ul>
                     </div>
                 </li>
                 @endcanany
+
+                <li class="nav-item sidebar-section-label mt-3">
+                    <small class="text-muted px-3 text-uppercase fw-bold">System &amp; Security</small>
+                </li>
+
+                @can('audit-log-view')
+                <li class="nav-item">
+                    <a class="nav-link {{ $current === 'admin.audit-logs.index' ? 'active' : '' }}" href="{{ route('admin.audit-logs.index') }}">
+                        <i class="bi bi-journal-medical"></i>
+                        <span class="text-truncate flex-grow-1" style="min-width: 0;">Activity Logs</span>
+                    </a>
+                </li>
+                @endcan
+
+                <li class="nav-item"><a class="nav-link {{ $current === 'security' ? 'active' : '' }}" href="{{ route('security') }}"><i class="bi bi-shield-fill-check"></i><span>My Account Security</span></a></li>
 
             </ul>
         </nav>
