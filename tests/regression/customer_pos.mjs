@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+
+const template = fs.readFileSync('resources/views/orders/create.blade.php', 'utf8');
+const partyId = template.match(/partyId: (.*?), defaultWarehouseId:/)[1];
+const customer = (initialCustomer, search) => vm.runInNewContext(partyId, {initialCustomer, URLSearchParams, window:{location:{search}}});
+assert.equal(customer({id:90626}, ''), 90626);
+assert.equal(customer({id:90626}, '?customer_id=10'), 90626);
+assert.equal(customer(null, '?customer_id=90626'), '90626');
+const footer = fs.readFileSync('resources/views/customers/partials/pos-checkout-footer.blade.php', 'utf8');
+assert.ok(footer.includes('@click.prevent="openOrderReviewModal()"'));
+assert.ok(footer.includes(':disabled="placing || cart.length === 0 || !partyId || !warehouseId"'));
+console.log('PASS: POS customer selection and review action retain existing customer and validation guards');
+
+const styles = fs.readFileSync('resources/views/customers/partials/pos-styles.blade.php', 'utf8');
+const script = styles.match(/<script>([\s\S]*?)<\/script>/)[1];
+const events = new Map();
+let top = 300;
+const values = new Map();
+const checkout = {getBoundingClientRect:()=>({top}), style:{getPropertyValue:key=>values.get(key),setProperty:(key,value)=>values.set(key,value)}};
+const root = {querySelector:()=>checkout};
+let queued;
+const window = {innerWidth:1280,innerHeight:720,addEventListener:(event,fn)=>events.set(event,fn)};
+vm.runInNewContext(script, {window,document:{querySelector:()=>root,addEventListener(){}},requestAnimationFrame:fn=>{queued=fn;return 1;}});
+queued();
+assert.equal(values.get('--pos-checkout-space'),'324px');
+top=86;events.get('scroll')();queued();
+assert.equal(values.get('--pos-checkout-space'),'538px');
+top=700;events.get('resize')();queued();
+assert.equal(values.get('--pos-checkout-space'),'240px');
+window.innerWidth=390;events.get('resize')();queued();
+assert.equal(values.get('--pos-checkout-space'),'240px');
+console.log('PASS: checkout fits the available desktop height and leaves mobile layout to responsive CSS');

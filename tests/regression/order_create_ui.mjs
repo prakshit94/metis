@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+
+await import('./user_action_menu.mjs');
+const template = fs.readFileSync('resources/views/orders/create.blade.php', 'utf8');
+const menu = fs.readFileSync('resources/views/orders/partials/product-offer-menu.blade.php', 'utf8');
+const styles = fs.readFileSync('resources/views/orders/partials/create-ui-styles.blade.php', 'utf8');
+const main = fs.readFileSync('resources/js/main.js', 'utf8');
+assert.ok(main.includes("Alpine.data('orderOfferMenu', createUserActionMenu)"));
+assert.ok(menu.includes('x-data="orderOfferMenu"'));
+assert.ok(menu.includes('<template x-teleport="body">'));
+assert.ok(menu.includes('@click="toggle()"'));
+assert.ok(menu.includes('@keydown="keydown($event)"'));
+assert.ok(menu.includes('getProductPromotions(p)'));
+assert.ok(!menu.includes('fetch('));
+assert.ok(template.includes("['surface' => 'grid']"));
+assert.ok(template.includes("['surface' => 'table']"));
+assert.ok(styles.includes('.order-create-page:not(.customer-pos-page) .sticky-side-div'));
+assert.ok(styles.includes('var(--header-height, 70px)'));
+assert.ok(template.includes("($customerPos ?? false) ? '' : 'modal-dialog-scrollable'"));
+console.log('PASS: standard order page uses an accessible viewport-positioned offer menu in grid and table views');
+console.log('PASS: header-aware cart positioning and scrollable review are scoped to standard order entry');

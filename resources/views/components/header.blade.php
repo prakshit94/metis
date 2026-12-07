@@ -1222,7 +1222,7 @@ document.addEventListener('alpine:init', () => {
             }
         },
         syncCustomerContext() {
-            const match = window.location.pathname.match(/^\/customers\/(\d+)(?:\/|$)/);
+            const match = window.location.pathname.match(/^\/(?:admin\/)?customers\/(\d+)(?:\/|$)/);
             const urlParams = new URLSearchParams(window.location.search);
             const customerIdParam = urlParams.get('customer_id');
             if (match && match[1]) {
@@ -1259,7 +1259,7 @@ document.addEventListener('alpine:init', () => {
             return Math.max(0, base - amount);
         },
         checkoutHref() {
-            const pathMatch = window.location.pathname.match(/^\/customers\/(\d+)(?:\/|$)/);
+            const pathMatch = window.location.pathname.match(/^\/(?:admin\/)?customers\/(\d+)(?:\/|$)/);
             const customerId = (pathMatch && pathMatch[1]) || localStorage.getItem('ecommerce_active_customer_id');
             if (customerId) {
                 return `/admin/orders/create?customer_id=${encodeURIComponent(customerId)}&step=review`;

@@ -415,6 +415,12 @@ class CustomerController extends Controller implements HasMiddleware
             ]);
         }
 
+        // Presentation only: retain profile access checks and JSON/read-only responses.
+        if (! $request->is('api/*') && $user?->can('orders.create') && ! $customer->trashed()) {
+            return app(\App\Modules\Orders\Controllers\OrderController::class)->create((int) $customer->id)
+                ->with('customerPos', true);
+        }
+
         $categories = Category::whereNull('parent_id')->get();
         $warehouses = Warehouse::with('village')->where('status', 'active')->get();
         $activeOffers = Offer::active()

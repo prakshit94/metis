@@ -2,6 +2,7 @@ import Alpine from 'alpinejs';
 import ApexCharts from 'apexcharts';
 import { Modal } from 'bootstrap';
 import Swal from 'sweetalert2';
+import { createUserActionMenu } from '../utils/user-action-menu.js';
 
 // ─── CSRF helper ─────────────────────────────────────────────────────────────
 function getCsrfToken() {
@@ -138,6 +139,7 @@ function parseCsvLine(line) {
 }
 
 document.addEventListener('alpine:init', () => {
+  Alpine.data('customerActionMenu', createUserActionMenu);
   // ─── Customer Table Controller ─────────────────────────────────────────────
   Alpine.data('customerTable', () => ({
     customers: [],

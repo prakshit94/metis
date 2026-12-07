@@ -21,6 +21,7 @@ import { NotificationManager } from './utils/notifications.js';
 import { SidebarManager } from './components/sidebar.js';
 import { iconManager } from './utils/icon-manager.js';
 import { createSearchComponent } from './utils/search-component.js';
+import { createUserActionMenu } from './utils/user-action-menu.js';
 import * as ProfileImages from './utils/profile-images.js';
 window.ProfileImages = ProfileImages;
 window.addEventListener('storage', event => {
@@ -677,6 +678,9 @@ class AdminApp {
 
   // Initialize Alpine.js
   initAlpine() {
+    if (document.body.dataset.page === 'orders.create') {
+      Alpine.data('orderOfferMenu', createUserActionMenu);
+    }
     // Shared navbar search — uses the factory from search-component.js
     const navbarPages = [
       { title: 'Dashboard', url: '/admin', type: 'page' },

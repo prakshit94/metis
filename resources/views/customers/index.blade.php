@@ -4,7 +4,7 @@
 @section('page', 'customers')
 
 @section('content')
-<div class="customer-management" x-data="customerTable" x-init="init()">
+<div class="customer-management" x-data="customerTable">
     <!-- Page Header -->
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4 pb-3 border-bottom">
         <div>
@@ -274,7 +274,7 @@
             </div>
 
             <!-- Table -->
-            <div class="table-responsive mt-2">
+            <div class="table-responsive directory-table-region mt-2" role="region" aria-label="Customers table" tabindex="0">
                 <table class="table table-hover align-middle mb-0">
                     <thead class="table-light">
                         <tr>
@@ -323,7 +323,7 @@
                     <tbody>
                         <!-- Loading State -->
                         <tr x-show="isLoading">
-                            <td colspan="10" class="text-center py-5">
+                            <td colspan="15" class="text-center py-5">
                                 <div class="spinner-border text-primary" role="status"></div>
                                 <p class="mt-2 text-muted mb-0">Loading customers...</p>
                             </td>
@@ -331,7 +331,7 @@
 
                         <!-- Empty State -->
                         <tr x-show="!isLoading && customers.length === 0">
-                            <td colspan="10" class="text-center py-5">
+                            <td colspan="15" class="text-center py-5">
                                 <i class="bi bi-people text-muted display-4"></i>
                                 <p class="mt-2 fw-semibold mb-1">No customers found</p>
                                 <p class="text-muted small mb-0">Try adjusting your filters or search query.</p>
@@ -394,49 +394,58 @@
                                 <td><span class="small text-muted text-nowrap" x-text="c.created_at ? new Date(c.created_at).toLocaleDateString('en-IN', {day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'}) : '—'"></span></td>
                                 <td><span class="small text-muted text-nowrap" x-text="c.updated_at ? new Date(c.updated_at).toLocaleDateString('en-IN', {day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'}) : '—'"></span></td>
                                 <td>
-                                    <div class="dropdown">
+                                    <div class="dropdown" x-data="customerActionMenu">
                                         <button class="btn btn-sm btn-outline-secondary dropdown-toggle"
-                                                type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                                type="button" x-ref="trigger"
+                                                @click="toggle()" @keydown="keydown($event)"
+                                                :aria-expanded="open" aria-haspopup="menu" :aria-controls="'customer-actions-' + c.id"
+                                                :aria-label="'Actions for ' + c.name" title="Customer actions">
                                             <i class="bi bi-three-dots"></i>
                                         </button>
-                                        <ul class="dropdown-menu dropdown-menu-end">
+                                        <template x-teleport="body">
+                                        <ul class="dropdown-menu users-action-menu customers-action-menu shadow show" x-ref="menu"
+                                            :id="'customer-actions-' + c.id" role="menu" :aria-label="'Actions for ' + c.name"
+                                            x-show="open" x-cloak @keydown="keydown($event)" @click.outside="outside($event)" @click="close()">
                                             @can('customer-view')
-                                            <li>
-                                                <a class="dropdown-item" :href="'/admin/customers/' + c.id">
+                                            <li role="none">
+                                                <a role="menuitem" class="dropdown-item" :href="'/admin/customers/' + c.id">
                                                     <i class="bi bi-eye me-2"></i>View Profile
                                                 </a>
                                             </li>
                                             @endcan
                                             @can('customer-edit')
-                                            <li>
-                                                <a class="dropdown-item" href="#" @click.prevent="editCustomer(c)" x-show="!c.isDeleted">
+                                            <li role="none">
+                                                <a role="menuitem" class="dropdown-item" href="#" @click.prevent="editCustomer(c)" x-show="!c.isDeleted">
                                                     <i class="bi bi-pencil me-2"></i>Edit Details
                                                 </a>
                                             </li>
                                             @endcan
-                                            <li><hr class="dropdown-divider"></li>
+                                            @canany(['customer-delete', 'customer-restore', 'customer-permanent-delete'])
+                                            <li role="none" x-show="c.isDeleted ? @js(auth()->user()->canAny(['customer-restore', 'customer-permanent-delete'])) : @js(auth()->user()->can('customer-delete'))"><hr class="dropdown-divider"></li>
+                                            @endcanany
                                             @can('customer-delete')
-                                            <li>
-                                                <a class="dropdown-item text-danger" href="#" @click.prevent="deleteCustomer(c)" x-show="!c.isDeleted">
+                                            <li role="none">
+                                                <a role="menuitem" class="dropdown-item text-danger" href="#" @click.prevent="deleteCustomer(c)" x-show="!c.isDeleted">
                                                     <i class="bi bi-trash me-2"></i>Delete
                                                 </a>
                                             </li>
                                             @endcan
                                             @can('customer-restore')
-                                            <li>
-                                                <a class="dropdown-item text-success" href="#" @click.prevent="restoreCustomer(c)" x-show="c.isDeleted">
+                                            <li role="none">
+                                                <a role="menuitem" class="dropdown-item text-success" href="#" @click.prevent="restoreCustomer(c)" x-show="c.isDeleted">
                                                     <i class="bi bi-arrow-counterclockwise me-2"></i>Restore
                                                 </a>
                                             </li>
                                             @endcan
                                             @can('customer-permanent-delete')
-                                            <li>
-                                                <a class="dropdown-item text-danger" href="#" @click.prevent="forceDeleteCustomer(c)" x-show="c.isDeleted">
+                                            <li role="none">
+                                                <a role="menuitem" class="dropdown-item text-danger" href="#" @click.prevent="forceDeleteCustomer(c)" x-show="c.isDeleted">
                                                     <i class="bi bi-trash3 me-2"></i>Permanent Delete
                                                 </a>
                                             </li>
                                             @endcan
                                         </ul>
+                                        </template>
                                     </div>
                                 </td>
                             </tr>

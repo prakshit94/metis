@@ -1,0 +1,1197 @@
+{
+  "_authenticator-qr-legacy-C2Aa76Ig.js": {
+    "file": "assets/authenticator-qr-legacy-C2Aa76Ig.js",
+    "name": "authenticator-qr"
+  },
+  "_authenticator-qr-mt0R3sJw.js": {
+    "file": "assets/authenticator-qr-mt0R3sJw.js",
+    "name": "authenticator-qr"
+  },
+  "_user-action-menu-Bp1BPpS-.js": {
+    "file": "assets/user-action-menu-Bp1BPpS-.js",
+    "name": "user-action-menu",
+    "imports": [
+      "resources/js/main.js"
+    ]
+  },
+  "_user-action-menu-legacy-Bw8nTu9O.js": {
+    "file": "assets/user-action-menu-legacy-Bw8nTu9O.js",
+    "name": "user-action-menu",
+    "imports": [
+      "resources/js/main-legacy.js"
+    ]
+  },
+  "node_modules/apexcharts/dist/apexcharts.esm-legacy.js": {
+    "file": "assets/apexcharts.esm-legacy-jqVxAIwq.js",
+    "name": "apexcharts.esm",
+    "src": "node_modules/apexcharts/dist/apexcharts.esm-legacy.js",
+    "isDynamicEntry": true
+  },
+  "node_modules/apexcharts/dist/apexcharts.esm.js": {
+    "file": "assets/apexcharts.esm-CXADmg9D.js",
+    "name": "apexcharts.esm",
+    "src": "node_modules/apexcharts/dist/apexcharts.esm.js",
+    "isDynamicEntry": true
+  },
+  "node_modules/bootstrap-icons/font/fonts/bootstrap-icons.woff": {
+    "file": "assets/bootstrap-icons-BeopsB42.woff",
+    "src": "node_modules/bootstrap-icons/font/fonts/bootstrap-icons.woff"
+  },
+  "node_modules/bootstrap-icons/font/fonts/bootstrap-icons.woff2": {
+    "file": "assets/bootstrap-icons-mSm7cUeB.woff2",
+    "src": "node_modules/bootstrap-icons/font/fonts/bootstrap-icons.woff2"
+  },
+  "node_modules/lucide/dist/esm/lucide-legacy.mjs": {
+    "file": "assets/lucide-legacy-BVLY4AhP.js",
+    "name": "lucide",
+    "src": "node_modules/lucide/dist/esm/lucide-legacy.mjs",
+    "isDynamicEntry": true
+  },
+  "node_modules/lucide/dist/esm/lucide.mjs": {
+    "file": "assets/lucide-D3yBFBax.js",
+    "name": "lucide",
+    "src": "node_modules/lucide/dist/esm/lucide.mjs",
+    "isDynamicEntry": true
+  },
+  "node_modules/tom-select/dist/esm/tom-select.complete-legacy.js": {
+    "file": "assets/tom-select.complete-legacy-BsdhY9b3.js",
+    "name": "tom-select.complete",
+    "src": "node_modules/tom-select/dist/esm/tom-select.complete-legacy.js",
+    "isDynamicEntry": true
+  },
+  "node_modules/tom-select/dist/esm/tom-select.complete.js": {
+    "file": "assets/tom-select.complete-B4fqRPCU.js",
+    "name": "tom-select.complete",
+    "src": "node_modules/tom-select/dist/esm/tom-select.complete.js",
+    "isDynamicEntry": true
+  },
+  "resources/fonts/inter/inter-latin-wght-normal.woff2": {
+    "file": "assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+    "src": "resources/fonts/inter/inter-latin-wght-normal.woff2"
+  },
+  "resources/js/components/analytics-legacy.js": {
+    "file": "assets/analytics-legacy-RkOF2rwX.js",
+    "name": "analytics",
+    "src": "resources/js/components/analytics-legacy.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main-legacy.js",
+      "resources/scss/main-legacy.scss"
+    ]
+  },
+  "resources/js/components/analytics.js": {
+    "file": "assets/analytics-DhIzCaXj.js",
+    "name": "analytics",
+    "src": "resources/js/components/analytics.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main.js"
+    ],
+    "css": [
+      "assets/main-B2bOMB8R.css"
+    ],
+    "assets": [
+      "assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+      "assets/bootstrap-icons-mSm7cUeB.woff2",
+      "assets/bootstrap-icons-BeopsB42.woff"
+    ]
+  },
+  "resources/js/components/attendances-legacy.js": {
+    "file": "assets/attendances-legacy-BhwqXftJ.js",
+    "name": "attendances",
+    "src": "resources/js/components/attendances-legacy.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main-legacy.js",
+      "resources/scss/main-legacy.scss"
+    ]
+  },
+  "resources/js/components/attendances.js": {
+    "file": "assets/attendances-ByBmnvcP.js",
+    "name": "attendances",
+    "src": "resources/js/components/attendances.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main.js"
+    ],
+    "css": [
+      "assets/main-B2bOMB8R.css"
+    ],
+    "assets": [
+      "assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+      "assets/bootstrap-icons-mSm7cUeB.woff2",
+      "assets/bootstrap-icons-BeopsB42.woff"
+    ]
+  },
+  "resources/js/components/calendar-legacy.js": {
+    "file": "assets/calendar-legacy-ee1kzFY2.js",
+    "name": "calendar",
+    "src": "resources/js/components/calendar-legacy.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main-legacy.js",
+      "resources/scss/main-legacy.scss"
+    ]
+  },
+  "resources/js/components/calendar.js": {
+    "file": "assets/calendar-Fy02fjkT.js",
+    "name": "calendar",
+    "src": "resources/js/components/calendar.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main.js"
+    ],
+    "css": [
+      "assets/main-B2bOMB8R.css"
+    ],
+    "assets": [
+      "assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+      "assets/bootstrap-icons-mSm7cUeB.woff2",
+      "assets/bootstrap-icons-BeopsB42.woff"
+    ]
+  },
+  "resources/js/components/catalog/attributes-legacy.js": {
+    "file": "assets/attributes-legacy-DNPY1c7V.js",
+    "name": "attributes",
+    "src": "resources/js/components/catalog/attributes-legacy.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main-legacy.js",
+      "resources/scss/main-legacy.scss"
+    ]
+  },
+  "resources/js/components/catalog/attributes.js": {
+    "file": "assets/attributes-Bq8W0HUD.js",
+    "name": "attributes",
+    "src": "resources/js/components/catalog/attributes.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main.js"
+    ],
+    "css": [
+      "assets/main-B2bOMB8R.css"
+    ],
+    "assets": [
+      "assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+      "assets/bootstrap-icons-mSm7cUeB.woff2",
+      "assets/bootstrap-icons-BeopsB42.woff"
+    ]
+  },
+  "resources/js/components/catalog/brands-legacy.js": {
+    "file": "assets/brands-legacy-B5-NrgcV.js",
+    "name": "brands",
+    "src": "resources/js/components/catalog/brands-legacy.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main-legacy.js",
+      "resources/scss/main-legacy.scss"
+    ]
+  },
+  "resources/js/components/catalog/brands.js": {
+    "file": "assets/brands-D84cb8Tu.js",
+    "name": "brands",
+    "src": "resources/js/components/catalog/brands.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main.js"
+    ],
+    "css": [
+      "assets/main-B2bOMB8R.css"
+    ],
+    "assets": [
+      "assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+      "assets/bootstrap-icons-mSm7cUeB.woff2",
+      "assets/bootstrap-icons-BeopsB42.woff"
+    ]
+  },
+  "resources/js/components/catalog/categories-legacy.js": {
+    "file": "assets/categories-legacy-D--avhtS.js",
+    "name": "categories",
+    "src": "resources/js/components/catalog/categories-legacy.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main-legacy.js",
+      "resources/scss/main-legacy.scss"
+    ]
+  },
+  "resources/js/components/catalog/categories.js": {
+    "file": "assets/categories-Ch81U1d1.js",
+    "name": "categories",
+    "src": "resources/js/components/catalog/categories.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main.js"
+    ],
+    "css": [
+      "assets/main-B2bOMB8R.css"
+    ],
+    "assets": [
+      "assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+      "assets/bootstrap-icons-mSm7cUeB.woff2",
+      "assets/bootstrap-icons-BeopsB42.woff"
+    ]
+  },
+  "resources/js/components/catalog/hsn-codes-legacy.js": {
+    "file": "assets/hsn-codes-legacy-BIB5focz.js",
+    "name": "hsn-codes",
+    "src": "resources/js/components/catalog/hsn-codes-legacy.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main-legacy.js",
+      "resources/scss/main-legacy.scss"
+    ]
+  },
+  "resources/js/components/catalog/hsn-codes.js": {
+    "file": "assets/hsn-codes-CpXjASsl.js",
+    "name": "hsn-codes",
+    "src": "resources/js/components/catalog/hsn-codes.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main.js"
+    ],
+    "css": [
+      "assets/main-B2bOMB8R.css"
+    ],
+    "assets": [
+      "assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+      "assets/bootstrap-icons-mSm7cUeB.woff2",
+      "assets/bootstrap-icons-BeopsB42.woff"
+    ]
+  },
+  "resources/js/components/catalog/tax-rates-legacy.js": {
+    "file": "assets/tax-rates-legacy-BRM0ax9j.js",
+    "name": "tax-rates",
+    "src": "resources/js/components/catalog/tax-rates-legacy.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main-legacy.js",
+      "resources/scss/main-legacy.scss"
+    ]
+  },
+  "resources/js/components/catalog/tax-rates.js": {
+    "file": "assets/tax-rates-BjoRPOok.js",
+    "name": "tax-rates",
+    "src": "resources/js/components/catalog/tax-rates.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main.js"
+    ],
+    "css": [
+      "assets/main-B2bOMB8R.css"
+    ],
+    "assets": [
+      "assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+      "assets/bootstrap-icons-mSm7cUeB.woff2",
+      "assets/bootstrap-icons-BeopsB42.woff"
+    ]
+  },
+  "resources/js/components/catalog/uom-legacy.js": {
+    "file": "assets/uom-legacy-CawG4jRn.js",
+    "name": "uom",
+    "src": "resources/js/components/catalog/uom-legacy.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main-legacy.js",
+      "resources/scss/main-legacy.scss"
+    ]
+  },
+  "resources/js/components/catalog/uom.js": {
+    "file": "assets/uom-F8WBNPD7.js",
+    "name": "uom",
+    "src": "resources/js/components/catalog/uom.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main.js"
+    ],
+    "css": [
+      "assets/main-B2bOMB8R.css"
+    ],
+    "assets": [
+      "assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+      "assets/bootstrap-icons-mSm7cUeB.woff2",
+      "assets/bootstrap-icons-BeopsB42.woff"
+    ]
+  },
+  "resources/js/components/catalog/warehouses-legacy.js": {
+    "file": "assets/warehouses-legacy-CutOa8ln.js",
+    "name": "warehouses",
+    "src": "resources/js/components/catalog/warehouses-legacy.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main-legacy.js",
+      "resources/scss/main-legacy.scss"
+    ]
+  },
+  "resources/js/components/catalog/warehouses.js": {
+    "file": "assets/warehouses-COTExn1U.js",
+    "name": "warehouses",
+    "src": "resources/js/components/catalog/warehouses.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main.js"
+    ],
+    "css": [
+      "assets/main-B2bOMB8R.css"
+    ],
+    "assets": [
+      "assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+      "assets/bootstrap-icons-mSm7cUeB.woff2",
+      "assets/bootstrap-icons-BeopsB42.woff"
+    ]
+  },
+  "resources/js/components/customers-legacy.js": {
+    "file": "assets/customers-legacy-CYfYeo11.js",
+    "name": "customers",
+    "src": "resources/js/components/customers-legacy.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main-legacy.js",
+      "node_modules/apexcharts/dist/apexcharts.esm-legacy.js",
+      "resources/scss/main-legacy.scss"
+    ]
+  },
+  "resources/js/components/customers.js": {
+    "file": "assets/customers-CDbAwDGT.js",
+    "name": "customers",
+    "src": "resources/js/components/customers.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main.js",
+      "node_modules/apexcharts/dist/apexcharts.esm.js"
+    ],
+    "css": [
+      "assets/main-B2bOMB8R.css"
+    ],
+    "assets": [
+      "assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+      "assets/bootstrap-icons-mSm7cUeB.woff2",
+      "assets/bootstrap-icons-BeopsB42.woff"
+    ]
+  },
+  "resources/js/components/dashboard-legacy.js": {
+    "file": "assets/dashboard-legacy-DvP4wgDh.js",
+    "name": "dashboard",
+    "src": "resources/js/components/dashboard-legacy.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "node_modules/apexcharts/dist/apexcharts.esm-legacy.js",
+      "resources/js/main-legacy.js",
+      "resources/scss/main-legacy.scss"
+    ]
+  },
+  "resources/js/components/dashboard.js": {
+    "file": "assets/dashboard-cLnYGFFY.js",
+    "name": "dashboard",
+    "src": "resources/js/components/dashboard.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "node_modules/apexcharts/dist/apexcharts.esm.js",
+      "resources/js/main.js"
+    ],
+    "css": [
+      "assets/main-B2bOMB8R.css"
+    ],
+    "assets": [
+      "assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+      "assets/bootstrap-icons-mSm7cUeB.woff2",
+      "assets/bootstrap-icons-BeopsB42.woff"
+    ]
+  },
+  "resources/js/components/elements-legacy.js": {
+    "file": "assets/elements-legacy-xrQgnWBZ.js",
+    "name": "elements",
+    "src": "resources/js/components/elements-legacy.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main-legacy.js",
+      "resources/scss/main-legacy.scss"
+    ]
+  },
+  "resources/js/components/elements.js": {
+    "file": "assets/elements-CGxKIfEg.js",
+    "name": "elements",
+    "src": "resources/js/components/elements.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main.js"
+    ],
+    "css": [
+      "assets/main-B2bOMB8R.css"
+    ],
+    "assets": [
+      "assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+      "assets/bootstrap-icons-mSm7cUeB.woff2",
+      "assets/bootstrap-icons-BeopsB42.woff"
+    ]
+  },
+  "resources/js/components/files-legacy.js": {
+    "file": "assets/files-legacy-CfvVlrbg.js",
+    "name": "files",
+    "src": "resources/js/components/files-legacy.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main-legacy.js",
+      "resources/scss/main-legacy.scss"
+    ]
+  },
+  "resources/js/components/files.js": {
+    "file": "assets/files-CjWcRwjQ.js",
+    "name": "files",
+    "src": "resources/js/components/files.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main.js"
+    ],
+    "css": [
+      "assets/main-B2bOMB8R.css"
+    ],
+    "assets": [
+      "assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+      "assets/bootstrap-icons-mSm7cUeB.woff2",
+      "assets/bootstrap-icons-BeopsB42.woff"
+    ]
+  },
+  "resources/js/components/forms-legacy.js": {
+    "file": "assets/forms-legacy-Bj-A_fkk.js",
+    "name": "forms",
+    "src": "resources/js/components/forms-legacy.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main-legacy.js",
+      "resources/scss/main-legacy.scss"
+    ]
+  },
+  "resources/js/components/forms.js": {
+    "file": "assets/forms-DCd4k9Ax.js",
+    "name": "forms",
+    "src": "resources/js/components/forms.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main.js"
+    ],
+    "css": [
+      "assets/main-B2bOMB8R.css"
+    ],
+    "assets": [
+      "assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+      "assets/bootstrap-icons-mSm7cUeB.woff2",
+      "assets/bootstrap-icons-BeopsB42.woff"
+    ]
+  },
+  "resources/js/components/help-legacy.js": {
+    "file": "assets/help-legacy-8UfuqbRD.js",
+    "name": "help",
+    "src": "resources/js/components/help-legacy.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main-legacy.js",
+      "resources/scss/main-legacy.scss"
+    ]
+  },
+  "resources/js/components/help.js": {
+    "file": "assets/help-DEiWGheR.js",
+    "name": "help",
+    "src": "resources/js/components/help.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main.js"
+    ],
+    "css": [
+      "assets/main-B2bOMB8R.css"
+    ],
+    "assets": [
+      "assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+      "assets/bootstrap-icons-mSm7cUeB.woff2",
+      "assets/bootstrap-icons-BeopsB42.woff"
+    ]
+  },
+  "resources/js/components/inventory/adjustments-legacy.js": {
+    "file": "assets/adjustments-legacy--pR_Y997.js",
+    "name": "adjustments",
+    "src": "resources/js/components/inventory/adjustments-legacy.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main-legacy.js",
+      "resources/scss/main-legacy.scss"
+    ]
+  },
+  "resources/js/components/inventory/adjustments.js": {
+    "file": "assets/adjustments-BQpHDSMN.js",
+    "name": "adjustments",
+    "src": "resources/js/components/inventory/adjustments.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main.js"
+    ],
+    "css": [
+      "assets/main-B2bOMB8R.css"
+    ],
+    "assets": [
+      "assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+      "assets/bootstrap-icons-mSm7cUeB.woff2",
+      "assets/bootstrap-icons-BeopsB42.woff"
+    ]
+  },
+  "resources/js/components/inventory/stock-management-legacy.js": {
+    "file": "assets/stock-management-legacy-DKwI0Rla.js",
+    "name": "stock-management",
+    "src": "resources/js/components/inventory/stock-management-legacy.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main-legacy.js",
+      "resources/scss/main-legacy.scss"
+    ]
+  },
+  "resources/js/components/inventory/stock-management.js": {
+    "file": "assets/stock-management-izIkpyH3.js",
+    "name": "stock-management",
+    "src": "resources/js/components/inventory/stock-management.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main.js"
+    ],
+    "css": [
+      "assets/main-B2bOMB8R.css"
+    ],
+    "assets": [
+      "assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+      "assets/bootstrap-icons-mSm7cUeB.woff2",
+      "assets/bootstrap-icons-BeopsB42.woff"
+    ]
+  },
+  "resources/js/components/inventory/stock-transfers-legacy.js": {
+    "file": "assets/stock-transfers-legacy-Fm1F4apR.js",
+    "name": "stock-transfers",
+    "src": "resources/js/components/inventory/stock-transfers-legacy.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main-legacy.js",
+      "resources/scss/main-legacy.scss"
+    ]
+  },
+  "resources/js/components/inventory/stock-transfers.js": {
+    "file": "assets/stock-transfers-BHHmP-gt.js",
+    "name": "stock-transfers",
+    "src": "resources/js/components/inventory/stock-transfers.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main.js"
+    ],
+    "css": [
+      "assets/main-B2bOMB8R.css"
+    ],
+    "assets": [
+      "assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+      "assets/bootstrap-icons-mSm7cUeB.woff2",
+      "assets/bootstrap-icons-BeopsB42.woff"
+    ]
+  },
+  "resources/js/components/invoices-legacy.js": {
+    "file": "assets/invoices-legacy-s28HBABd.js",
+    "name": "invoices",
+    "src": "resources/js/components/invoices-legacy.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main-legacy.js",
+      "resources/scss/main-legacy.scss"
+    ]
+  },
+  "resources/js/components/invoices.js": {
+    "file": "assets/invoices-CL29wNVP.js",
+    "name": "invoices",
+    "src": "resources/js/components/invoices.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main.js"
+    ],
+    "css": [
+      "assets/main-B2bOMB8R.css"
+    ],
+    "assets": [
+      "assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+      "assets/bootstrap-icons-mSm7cUeB.woff2",
+      "assets/bootstrap-icons-BeopsB42.woff"
+    ]
+  },
+  "resources/js/components/login-enrollment-legacy.js": {
+    "file": "assets/login-enrollment-legacy-DRaqNVFM.js",
+    "name": "login-enrollment",
+    "src": "resources/js/components/login-enrollment-legacy.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main-legacy.js",
+      "_authenticator-qr-legacy-C2Aa76Ig.js",
+      "resources/scss/main-legacy.scss"
+    ]
+  },
+  "resources/js/components/login-enrollment.js": {
+    "file": "assets/login-enrollment-t_WTTTGG.js",
+    "name": "login-enrollment",
+    "src": "resources/js/components/login-enrollment.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main.js",
+      "_authenticator-qr-mt0R3sJw.js"
+    ],
+    "css": [
+      "assets/main-B2bOMB8R.css"
+    ],
+    "assets": [
+      "assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+      "assets/bootstrap-icons-mSm7cUeB.woff2",
+      "assets/bootstrap-icons-BeopsB42.woff"
+    ]
+  },
+  "resources/js/components/messages-legacy.js": {
+    "file": "assets/messages-legacy-fKVKhbkN.js",
+    "name": "messages",
+    "src": "resources/js/components/messages-legacy.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main-legacy.js",
+      "resources/scss/main-legacy.scss"
+    ]
+  },
+  "resources/js/components/messages.js": {
+    "file": "assets/messages-CNI9Brut.js",
+    "name": "messages",
+    "src": "resources/js/components/messages.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main.js"
+    ],
+    "css": [
+      "assets/main-B2bOMB8R.css"
+    ],
+    "assets": [
+      "assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+      "assets/bootstrap-icons-mSm7cUeB.woff2",
+      "assets/bootstrap-icons-BeopsB42.woff"
+    ]
+  },
+  "resources/js/components/order-reasons-legacy.js": {
+    "file": "assets/order-reasons-legacy-8Sd_u-oT.js",
+    "name": "order-reasons",
+    "src": "resources/js/components/order-reasons-legacy.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main-legacy.js",
+      "resources/scss/main-legacy.scss"
+    ]
+  },
+  "resources/js/components/order-reasons.js": {
+    "file": "assets/order-reasons-DUK53HyR.js",
+    "name": "order-reasons",
+    "src": "resources/js/components/order-reasons.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main.js"
+    ],
+    "css": [
+      "assets/main-B2bOMB8R.css"
+    ],
+    "assets": [
+      "assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+      "assets/bootstrap-icons-mSm7cUeB.woff2",
+      "assets/bootstrap-icons-BeopsB42.woff"
+    ]
+  },
+  "resources/js/components/orders-legacy.js": {
+    "file": "assets/orders-legacy-Dlp0zFe3.js",
+    "name": "orders",
+    "src": "resources/js/components/orders-legacy.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main-legacy.js",
+      "resources/scss/main-legacy.scss"
+    ],
+    "dynamicImports": [
+      "node_modules/apexcharts/dist/apexcharts.esm-legacy.js"
+    ]
+  },
+  "resources/js/components/orders.js": {
+    "file": "assets/orders-BoGDkAPw.js",
+    "name": "orders",
+    "src": "resources/js/components/orders.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main.js"
+    ],
+    "dynamicImports": [
+      "node_modules/apexcharts/dist/apexcharts.esm.js"
+    ],
+    "css": [
+      "assets/main-B2bOMB8R.css"
+    ],
+    "assets": [
+      "assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+      "assets/bootstrap-icons-mSm7cUeB.woff2",
+      "assets/bootstrap-icons-BeopsB42.woff"
+    ]
+  },
+  "resources/js/components/payments-legacy.js": {
+    "file": "assets/payments-legacy-CCO7eBYS.js",
+    "name": "payments",
+    "src": "resources/js/components/payments-legacy.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main-legacy.js",
+      "resources/scss/main-legacy.scss"
+    ]
+  },
+  "resources/js/components/payments.js": {
+    "file": "assets/payments-DLIp7iy2.js",
+    "name": "payments",
+    "src": "resources/js/components/payments.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main.js"
+    ],
+    "css": [
+      "assets/main-B2bOMB8R.css"
+    ],
+    "assets": [
+      "assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+      "assets/bootstrap-icons-mSm7cUeB.woff2",
+      "assets/bootstrap-icons-BeopsB42.woff"
+    ]
+  },
+  "resources/js/components/products-legacy.js": {
+    "file": "assets/products-legacy-CeNtNelP.js",
+    "name": "products",
+    "src": "resources/js/components/products-legacy.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main-legacy.js",
+      "node_modules/apexcharts/dist/apexcharts.esm-legacy.js",
+      "resources/scss/main-legacy.scss"
+    ]
+  },
+  "resources/js/components/products.js": {
+    "file": "assets/products-BVmUWrKO.js",
+    "name": "products",
+    "src": "resources/js/components/products.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main.js",
+      "node_modules/apexcharts/dist/apexcharts.esm.js"
+    ],
+    "css": [
+      "assets/main-B2bOMB8R.css"
+    ],
+    "assets": [
+      "assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+      "assets/bootstrap-icons-mSm7cUeB.woff2",
+      "assets/bootstrap-icons-BeopsB42.woff"
+    ]
+  },
+  "resources/js/components/refunds-legacy.js": {
+    "file": "assets/refunds-legacy-BguN1Y7p.js",
+    "name": "refunds",
+    "src": "resources/js/components/refunds-legacy.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main-legacy.js",
+      "resources/scss/main-legacy.scss"
+    ]
+  },
+  "resources/js/components/refunds.js": {
+    "file": "assets/refunds-CxfU204m.js",
+    "name": "refunds",
+    "src": "resources/js/components/refunds.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main.js"
+    ],
+    "css": [
+      "assets/main-B2bOMB8R.css"
+    ],
+    "assets": [
+      "assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+      "assets/bootstrap-icons-mSm7cUeB.woff2",
+      "assets/bootstrap-icons-BeopsB42.woff"
+    ]
+  },
+  "resources/js/components/reports-legacy.js": {
+    "file": "assets/reports-legacy-gLDRod20.js",
+    "name": "reports",
+    "src": "resources/js/components/reports-legacy.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main-legacy.js",
+      "resources/scss/main-legacy.scss"
+    ]
+  },
+  "resources/js/components/reports.js": {
+    "file": "assets/reports-DFcCO9Yl.js",
+    "name": "reports",
+    "src": "resources/js/components/reports.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main.js"
+    ],
+    "css": [
+      "assets/main-B2bOMB8R.css"
+    ],
+    "assets": [
+      "assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+      "assets/bootstrap-icons-mSm7cUeB.woff2",
+      "assets/bootstrap-icons-BeopsB42.woff"
+    ]
+  },
+  "resources/js/components/returns-legacy.js": {
+    "file": "assets/returns-legacy-xaF7hTxl.js",
+    "name": "returns",
+    "src": "resources/js/components/returns-legacy.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main-legacy.js",
+      "resources/scss/main-legacy.scss"
+    ]
+  },
+  "resources/js/components/returns.js": {
+    "file": "assets/returns-C0frMScN.js",
+    "name": "returns",
+    "src": "resources/js/components/returns.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main.js"
+    ],
+    "css": [
+      "assets/main-B2bOMB8R.css"
+    ],
+    "assets": [
+      "assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+      "assets/bootstrap-icons-mSm7cUeB.woff2",
+      "assets/bootstrap-icons-BeopsB42.woff"
+    ]
+  },
+  "resources/js/components/roles-permissions-legacy.js": {
+    "file": "assets/roles-permissions-legacy-CLdWiwFz.js",
+    "name": "roles-permissions",
+    "src": "resources/js/components/roles-permissions-legacy.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main-legacy.js",
+      "node_modules/apexcharts/dist/apexcharts.esm-legacy.js",
+      "resources/scss/main-legacy.scss"
+    ]
+  },
+  "resources/js/components/roles-permissions.js": {
+    "file": "assets/roles-permissions-DuRyo17H.js",
+    "name": "roles-permissions",
+    "src": "resources/js/components/roles-permissions.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main.js",
+      "node_modules/apexcharts/dist/apexcharts.esm.js"
+    ],
+    "css": [
+      "assets/main-B2bOMB8R.css"
+    ],
+    "assets": [
+      "assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+      "assets/bootstrap-icons-mSm7cUeB.woff2",
+      "assets/bootstrap-icons-BeopsB42.woff"
+    ]
+  },
+  "resources/js/components/security-legacy.js": {
+    "file": "assets/security-legacy-D_z27uxL.js",
+    "name": "security",
+    "src": "resources/js/components/security-legacy.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main-legacy.js",
+      "_authenticator-qr-legacy-C2Aa76Ig.js",
+      "resources/scss/main-legacy.scss"
+    ]
+  },
+  "resources/js/components/security.js": {
+    "file": "assets/security-CIyTvPAk.js",
+    "name": "security",
+    "src": "resources/js/components/security.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main.js",
+      "_authenticator-qr-mt0R3sJw.js"
+    ],
+    "css": [
+      "assets/main-B2bOMB8R.css"
+    ],
+    "assets": [
+      "assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+      "assets/bootstrap-icons-mSm7cUeB.woff2",
+      "assets/bootstrap-icons-BeopsB42.woff"
+    ]
+  },
+  "resources/js/components/settings-legacy.js": {
+    "file": "assets/settings-legacy-Q0PNo9LU.js",
+    "name": "settings",
+    "src": "resources/js/components/settings-legacy.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main-legacy.js",
+      "resources/scss/main-legacy.scss"
+    ]
+  },
+  "resources/js/components/settings.js": {
+    "file": "assets/settings-CLx7Up5t.js",
+    "name": "settings",
+    "src": "resources/js/components/settings.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main.js"
+    ],
+    "css": [
+      "assets/main-B2bOMB8R.css"
+    ],
+    "assets": [
+      "assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+      "assets/bootstrap-icons-mSm7cUeB.woff2",
+      "assets/bootstrap-icons-BeopsB42.woff"
+    ]
+  },
+  "resources/js/components/shipping/services-legacy.js": {
+    "file": "assets/services-legacy-UvtwNwaJ.js",
+    "name": "services",
+    "src": "resources/js/components/shipping/services-legacy.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main-legacy.js",
+      "node_modules/apexcharts/dist/apexcharts.esm-legacy.js",
+      "resources/scss/main-legacy.scss"
+    ]
+  },
+  "resources/js/components/shipping/services.js": {
+    "file": "assets/services-BCJTceDA.js",
+    "name": "services",
+    "src": "resources/js/components/shipping/services.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main.js",
+      "node_modules/apexcharts/dist/apexcharts.esm.js"
+    ],
+    "css": [
+      "assets/main-B2bOMB8R.css"
+    ],
+    "assets": [
+      "assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+      "assets/bootstrap-icons-mSm7cUeB.woff2",
+      "assets/bootstrap-icons-BeopsB42.woff"
+    ]
+  },
+  "resources/js/components/shipping/shipments-legacy.js": {
+    "file": "assets/shipments-legacy-BPnXG5T3.js",
+    "name": "shipments",
+    "src": "resources/js/components/shipping/shipments-legacy.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main-legacy.js",
+      "resources/scss/main-legacy.scss"
+    ]
+  },
+  "resources/js/components/shipping/shipments.js": {
+    "file": "assets/shipments-BhMkUvPl.js",
+    "name": "shipments",
+    "src": "resources/js/components/shipping/shipments.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main.js"
+    ],
+    "css": [
+      "assets/main-B2bOMB8R.css"
+    ],
+    "assets": [
+      "assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+      "assets/bootstrap-icons-mSm7cUeB.woff2",
+      "assets/bootstrap-icons-BeopsB42.woff"
+    ]
+  },
+  "resources/js/components/users-legacy.js": {
+    "file": "assets/users-legacy-B3iB1xsE.js",
+    "name": "users",
+    "src": "resources/js/components/users-legacy.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main-legacy.js",
+      "node_modules/apexcharts/dist/apexcharts.esm-legacy.js",
+      "_user-action-menu-legacy-Bw8nTu9O.js",
+      "resources/scss/main-legacy.scss"
+    ]
+  },
+  "resources/js/components/users.js": {
+    "file": "assets/users-CEZfn23m.js",
+    "name": "users",
+    "src": "resources/js/components/users.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main.js",
+      "node_modules/apexcharts/dist/apexcharts.esm.js",
+      "_user-action-menu-Bp1BPpS-.js"
+    ],
+    "css": [
+      "assets/main-B2bOMB8R.css"
+    ],
+    "assets": [
+      "assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+      "assets/bootstrap-icons-mSm7cUeB.woff2",
+      "assets/bootstrap-icons-BeopsB42.woff"
+    ]
+  },
+  "resources/js/components/villages-legacy.js": {
+    "file": "assets/villages-legacy-B01yfBPN.js",
+    "name": "villages",
+    "src": "resources/js/components/villages-legacy.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main-legacy.js",
+      "node_modules/apexcharts/dist/apexcharts.esm-legacy.js",
+      "_user-action-menu-legacy-Bw8nTu9O.js",
+      "resources/scss/main-legacy.scss"
+    ]
+  },
+  "resources/js/components/villages.js": {
+    "file": "assets/villages-B_GNw9ga.js",
+    "name": "villages",
+    "src": "resources/js/components/villages.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/main.js",
+      "node_modules/apexcharts/dist/apexcharts.esm.js",
+      "_user-action-menu-Bp1BPpS-.js"
+    ],
+    "css": [
+      "assets/main-B2bOMB8R.css"
+    ],
+    "assets": [
+      "assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+      "assets/bootstrap-icons-mSm7cUeB.woff2",
+      "assets/bootstrap-icons-BeopsB42.woff"
+    ]
+  },
+  "resources/js/main-legacy.js": {
+    "file": "assets/main-legacy-C5vtCsFc.js",
+    "name": "main",
+    "src": "resources/js/main-legacy.js",
+    "isEntry": true,
+    "imports": [
+      "resources/scss/main-legacy.scss"
+    ],
+    "dynamicImports": [
+      "node_modules/lucide/dist/esm/lucide-legacy.mjs",
+      "resources/js/components/login-enrollment-legacy.js",
+      "resources/js/components/dashboard-legacy.js",
+      "resources/js/components/forms-legacy.js",
+      "resources/js/components/users-legacy.js",
+      "resources/js/components/attendances-legacy.js",
+      "resources/js/components/customers-legacy.js",
+      "resources/js/components/villages-legacy.js",
+      "resources/js/components/roles-permissions-legacy.js",
+      "resources/js/components/analytics-legacy.js",
+      "resources/js/components/order-reasons-legacy.js",
+      "resources/js/components/catalog/brands-legacy.js",
+      "resources/js/components/catalog/categories-legacy.js",
+      "resources/js/components/catalog/uom-legacy.js",
+      "resources/js/components/catalog/tax-rates-legacy.js",
+      "resources/js/components/catalog/hsn-codes-legacy.js",
+      "resources/js/components/catalog/warehouses-legacy.js",
+      "resources/js/components/catalog/attributes-legacy.js",
+      "resources/js/components/inventory/stock-management-legacy.js",
+      "resources/js/components/inventory/stock-transfers-legacy.js",
+      "resources/js/components/inventory/adjustments-legacy.js",
+      "resources/js/components/products-legacy.js",
+      "resources/js/components/orders-legacy.js",
+      "resources/js/components/returns-legacy.js",
+      "resources/js/components/invoices-legacy.js",
+      "resources/js/components/payments-legacy.js",
+      "resources/js/components/refunds-legacy.js",
+      "resources/js/components/reports-legacy.js",
+      "resources/js/components/messages-legacy.js",
+      "resources/js/components/calendar-legacy.js",
+      "resources/js/components/settings-legacy.js",
+      "resources/js/components/security-legacy.js",
+      "resources/js/components/files-legacy.js",
+      "resources/js/components/help-legacy.js",
+      "resources/js/components/elements-legacy.js",
+      "resources/js/components/shipping/shipments-legacy.js",
+      "resources/js/components/shipping/services-legacy.js",
+      "node_modules/tom-select/dist/esm/tom-select.complete-legacy.js"
+    ]
+  },
+  "resources/js/main.js": {
+    "file": "assets/main-BTp9eart.js",
+    "name": "main",
+    "src": "resources/js/main.js",
+    "isEntry": true,
+    "dynamicImports": [
+      "node_modules/lucide/dist/esm/lucide.mjs",
+      "resources/js/components/login-enrollment.js",
+      "resources/js/components/dashboard.js",
+      "resources/js/components/forms.js",
+      "resources/js/components/users.js",
+      "resources/js/components/attendances.js",
+      "resources/js/components/customers.js",
+      "resources/js/components/villages.js",
+      "resources/js/components/roles-permissions.js",
+      "resources/js/components/analytics.js",
+      "resources/js/components/order-reasons.js",
+      "resources/js/components/catalog/brands.js",
+      "resources/js/components/catalog/categories.js",
+      "resources/js/components/catalog/uom.js",
+      "resources/js/components/catalog/tax-rates.js",
+      "resources/js/components/catalog/hsn-codes.js",
+      "resources/js/components/catalog/warehouses.js",
+      "resources/js/components/catalog/attributes.js",
+      "resources/js/components/inventory/stock-management.js",
+      "resources/js/components/inventory/stock-transfers.js",
+      "resources/js/components/inventory/adjustments.js",
+      "resources/js/components/products.js",
+      "resources/js/components/orders.js",
+      "resources/js/components/returns.js",
+      "resources/js/components/invoices.js",
+      "resources/js/components/payments.js",
+      "resources/js/components/refunds.js",
+      "resources/js/components/reports.js",
+      "resources/js/components/messages.js",
+      "resources/js/components/calendar.js",
+      "resources/js/components/settings.js",
+      "resources/js/components/security.js",
+      "resources/js/components/files.js",
+      "resources/js/components/help.js",
+      "resources/js/components/elements.js",
+      "resources/js/components/shipping/shipments.js",
+      "resources/js/components/shipping/services.js",
+      "node_modules/tom-select/dist/esm/tom-select.complete.js"
+    ],
+    "css": [
+      "assets/main-B2bOMB8R.css"
+    ],
+    "assets": [
+      "assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+      "assets/bootstrap-icons-mSm7cUeB.woff2",
+      "assets/bootstrap-icons-BeopsB42.woff"
+    ]
+  },
+  "resources/scss/main-legacy.scss": {
+    "file": "assets/main-legacy-OunACnI4.js",
+    "name": "main",
+    "src": "resources/scss/main-legacy.scss",
+    "isEntry": true,
+    "assets": [
+      "assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+      "assets/bootstrap-icons-mSm7cUeB.woff2",
+      "assets/bootstrap-icons-BeopsB42.woff"
+    ]
+  },
+  "resources/scss/main.scss": {
+    "file": "assets/main-B2bOMB8R.css",
+    "src": "resources/scss/main.scss",
+    "isEntry": true
+  },
+  "vite/legacy-polyfills-legacy": {
+    "file": "assets/polyfills-legacy-1jCYZHhW.js",
+    "name": "polyfills",
+    "src": "vite/legacy-polyfills-legacy",
+    "isEntry": true
+  }
+}

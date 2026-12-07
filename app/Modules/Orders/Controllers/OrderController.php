@@ -808,9 +808,10 @@ class OrderController extends Controller implements HasMiddleware
         return app(RecordVisibility::class)->customers(Party::query(), auth()->user());
     }
 
-    public function create()
+    public function create(?int $workspaceCustomerId = null)
     {
-        $requiredPermission = request()->filled('order_id') ? 'orders.edit' : 'orders.create';
+        $isEditingOrder = $workspaceCustomerId === null && request()->filled('order_id');
+        $requiredPermission = $isEditingOrder ? 'orders.edit' : 'orders.create';
         abort_unless(auth()->user()?->can($requiredPermission), 403);
 
         $warehouses = Warehouse::where('status', 'active')
@@ -826,7 +827,7 @@ class OrderController extends Controller implements HasMiddleware
         $initialOrder = null;
         $initialCoupon = null;
 
-        if (request()->filled('customer_id')) {
+        if ($workspaceCustomerId !== null || request()->filled('customer_id')) {
             // Phone lookup is global: loading its customer must not reapply directory
             // ownership/LOB filters. Its history is customer-scoped; mutations retain their guards.
             $initialCustomer = Party::query()->where('type', 'customer')->with([
@@ -880,12 +881,12 @@ class OrderController extends Controller implements HasMiddleware
                 'orders' => function ($q) {
                     $q->where('status', '!=', 'future_order');
                 },
-            ])->find(request()->integer('customer_id'));
+            ])->find($workspaceCustomerId ?? request()->integer('customer_id'));
 
 
         }
 
-        if (request()->filled('order_id')) {
+        if ($isEditingOrder) {
             $initialOrder = Order::with([
                 'party.addresses.village.services',
                 'warehouse',

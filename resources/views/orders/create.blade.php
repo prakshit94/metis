@@ -1,6 +1,9 @@
 @extends('layouts.app')
-@section('title', 'Create Order')
+@section('title', ($customerPos ?? false) ? 'Customer POS' : 'Create Order')
 @section('page', 'orders.create')
+@if($customerPos ?? false)
+@section('hideBreadcrumbs', true)
+@endif
 
 @section('content')
     <script>
@@ -9,11 +12,14 @@
         window.__INITIAL_ORDER_COUPON__ = @json($initialCoupon ? $initialCoupon->toArray() : null);
     </script>
 
-    <div class="order-create-page" x-data="createOrderApp(window.__INITIAL_ORDER_CUSTOMER__, window.__INITIAL_ORDER_TO_EDIT__)"
+    <div class="order-create-page {{ ($customerPos ?? false) ? 'customer-pos-page' : '' }}" x-data="createOrderApp(window.__INITIAL_ORDER_CUSTOMER__, window.__INITIAL_ORDER_TO_EDIT__)"
+         :class="{'pos-profile-open': showCustomerWorkspace}"
+         @if($customerPos ?? false) x-init="viewMode = 'grid'; showCustomerAddresses = false" @endif
          @call-log-added.window="if(customerDetails && String($event.detail?.call_log?.customer_id) === String(customerDetails.id)) { isCallLoggedOrClosed = true; try { clearCartCache(); } catch (_) {} window.location.href = '{{ route('dashboard') }}'; }"
          @complaint-saved.window="loadAddresses()">
     
     {{-- Page Header --}}
+    @unless($customerPos ?? false)
     <div class="d-flex justify-content-between align-items-center mb-4 mb-lg-5 mb-xl-6 order-create-header">
         <div>
             <h1 class="h3 mb-1 d-flex align-items-center">
@@ -41,22 +47,13 @@
                 </template>
             </div>
         </div>
-        <div class="d-flex gap-2 order-create-header-actions">
-            <template x-if="editingOrderId || isConfirmMode">
-                <a href="{{ route('orders') }}" data-bypass="true" class="btn btn-outline-danger shadow-sm" @click="clearCartCache(); isCallLoggedOrClosed = true">
-                    <i class="bi bi-x-circle me-1"></i> <span x-text="isConfirmMode ? 'Cancel Confirmation' : 'Cancel Edit Mode'"></span>
-                </a>
-            </template>
-            @can('skip-call-log')
-            <button type="button" class="btn btn-outline-danger shadow-sm" x-show="customerDetails" @click="clearCartCache(); isCallLoggedOrClosed = true; window.location.href = '{{ route('dashboard') }}'" title="Bypass Call Logging">
-                <i class="bi bi-door-closed me-1"></i> Close Profile
-            </button>
-            @endcan
-            <button type="button" class="btn btn-primary shadow-sm" x-show="customerDetails" @click="$dispatch('open-call-tagging-modal', {customerId: customerDetails ? customerDetails.id : null})">
-                <i class="bi bi-headset me-2"></i> Log Call & Close Profile
-            </button>
-        </div>
+        @include('orders.partials.profile-actions')
     </div>
+    @endunless
+
+    @if($customerPos ?? false)
+    @include('customers.partials.pos-toolbar')
+    @endif
 
     {{-- Alert --}}
     @if(session('error'))
@@ -66,7 +63,7 @@
     </div>
     @endif
 
-    <div @customer-updated.window="loadAddresses()" @open-cart-sidebar.window="isCartSidebarOpen = true" class="row g-4">
+    <div @customer-updated.window="loadAddresses()" @open-cart-sidebar.window="isCartSidebarOpen = true" class="row g-4 {{ ($customerPos ?? false) ? 'pos-workspace-layout' : '' }}">
         <div :class="isCartSidebarOpen ? 'col-xl-8' : 'col-xl-12'" style="transition: all 0.3s ease;">
             {{-- Confirmation Details (Visible only in Confirm Mode) --}}
             <template x-if="isConfirmMode && originalOrder">
@@ -563,13 +560,15 @@
             </div>
 
             {{-- Local selling insights (read-only recommendations) --}}
-            <div class="card shadow-sm border-start border-4 border-info mb-4" x-show="partyId" x-cloak>
+            <div class="card pos-insights-panel shadow-sm border-start border-4 border-info mb-4" x-show="partyId" x-cloak>
                 <div class="card-header bg-transparent border-bottom py-3 px-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
                     <div>
                         <h5 class="fw-bold mb-1"><i class="bi bi-graph-up-arrow me-2 text-info"></i>Local Selling Insights</h5>
                         <div class="small text-body-secondary">
                             <span x-show="showNearbySellingInsights && nearbySellingInsights.location">Based on <span class="fw-semibold" x-text="nearbySellingInsights.location"></span> · last <span x-text="nearbyInsightsPeriodLabel"></span></span>
+                            @unless($customerPos ?? false)
                             <span x-show="!nearbySellingInsights.location">Open to load local trends for the selected address.</span>
+                            @endunless
                         </div>
                     </div>
                     <div class="d-flex align-items-center gap-2">
@@ -658,26 +657,26 @@
             <div id="catalog-section" class="card shadow-sm border-start border-4 border-primary mb-4">
                 <div class="card-header bg-transparent border-bottom py-3">
                     <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between">
-                        <div class="d-flex flex-wrap gap-2 flex-grow-1 justify-content-md-end align-items-center">
+                        <div class="order-catalog-controls d-flex flex-wrap gap-2 flex-grow-1 justify-content-md-end align-items-center">
 
                             <div class="btn-group" role="group">
                                 <button type="button" class="btn btn-sm" :class="viewMode === 'grid' ? 'btn-primary' : 'btn-outline-primary'" @click="viewMode = 'grid'" title="Grid View"><i class="bi bi-grid"></i></button>
                                 <button type="button" class="btn btn-sm" :class="viewMode === 'table' ? 'btn-primary' : 'btn-outline-primary'" @click="viewMode = 'table'" title="Table View"><i class="bi bi-list-ul"></i></button>
                             </div>
                             <div class="position-relative" style="max-width:240px; width:100%;">
-                                <input type="search" class="form-control pe-5" placeholder="Search SKU, name..." x-model="productQuery" @input.debounce.350ms="searchProducts(true)">
+                                <input type="search" class="form-control pe-5" placeholder="Search SKU, name..." aria-label="Search products by name or SKU" x-model="productQuery" @input.debounce.350ms="searchProducts(true)">
                                 <i class="bi bi-search position-absolute top-50 end-0 translate-middle-y me-3 text-body-secondary"></i>
                             </div>
-                            <select class="form-select" style="max-width:180px" x-model="warehouseId" @change="handleWarehouseChange($event)">
+                            <select class="form-select" style="max-width:180px" aria-label="Order warehouse" x-model="warehouseId" @change="handleWarehouseChange($event)">
                                 @foreach($warehouses as $w)
                                 <option value="{{ $w->id }}">{{ $w->name }}</option>
                                 @endforeach
                             </select>
-                            <select class="form-select" style="max-width:140px" x-model="stockFilter" @change="searchProducts(true)">
+                            <select class="form-select" style="max-width:140px" aria-label="Product stock filter" x-model="stockFilter" @change="searchProducts(true)">
                                 <option value="in-stock">In Stock</option>
                                 <option value="out-of-stock">Out of Stock</option>
                             </select>
-                            <select class="form-select" style="max-width:160px" x-model="categoryFilter" @change="searchProducts(true)">
+                            <select class="form-select" style="max-width:160px" aria-label="Product category" x-model="categoryFilter" @change="searchProducts(true)">
                                 <option value="">All Categories</option>
                                 @foreach($categories as $cat)
                                 <option value="{{ $cat->id }}">{{ $cat->name }}</option>
@@ -714,9 +713,9 @@
                                 <div class="col-sm-6 col-md-4">
                                     <div class="card h-100 border shadow-sm transition-all" x-data="{ isHovered: false }" @mouseenter="isHovered = true" @mouseleave="isHovered = false" :style="(isHovered ? 'position: relative; z-index: 1050; ' : '') + (isInCart(p.id) ? 'background-color: rgba(var(--bs-primary-rgb, 13, 110, 253), 0.25) !important; border-color: var(--bs-primary) !important; box-shadow: 0 0 0 2px var(--bs-primary) !important;' : '')" :class="{'bg-body': !isInCart(p.id), 'opacity-50': !isSkuEnabled(p) || getMaxAllowedStock(p) <= 0}">
                                         <div class="card-body p-3">
-                                            <div class="d-flex gap-2 mb-3">
+                                            <div class="pos-product-identity d-flex gap-2 mb-3">
                                                 <div x-show="p.grade" 
-                                                     class="badge border shadow-sm rounded-2 d-flex flex-column align-items-center justify-content-center flex-shrink-0" 
+                                                     class="pos-product-grade badge border shadow-sm rounded-2 d-flex flex-column align-items-center justify-content-center flex-shrink-0"
                                                      style="width: 28px; height: 34px; font-size: 11px; padding: 2px;"
                                                      :class="{'bg-success-subtle text-success-emphasis border-success': p.grade === 'A', 'bg-warning-subtle text-warning-emphasis border-warning': p.grade === 'B', 'bg-danger-subtle text-danger-emphasis border-danger': p.grade === 'C', 'bg-secondary-subtle text-secondary-emphasis border-secondary': !['A','B','C'].includes(p.grade)}"
                                                      :title="'Grade ' + p.grade"
@@ -724,32 +723,33 @@
                                                     <i class="bi bi-star-fill text-warning" style="font-size: 10px; line-height: 1; margin-bottom: 2px;"></i>
                                                     <span x-text="p.grade" style="line-height: 1; font-weight: 800;"></span>
                                                 </div>
-                                                <div class="position-relative cursor-pointer" @click="openProductModal(p)">
-                                                    <img :src="p.image_url || '/assets/images/product-placeholder.svg'" class="rounded border bg-body" style="width:60px;height:60px;object-fit:cover;flex-shrink:0" x-on:error="$el.src='/assets/images/product-placeholder.svg'">
-                                                    <div x-show="isInCart(p.id)" class="position-absolute top-0 start-100 translate-middle p-1 bg-success border border-light rounded-circle text-white d-flex align-items-center justify-content-center" style="width: 20px; height: 20px; font-size: 10px;">
+                                                <div class="pos-product-image position-relative cursor-pointer" @click="openProductModal(p)">
+                                                    <img :alt="p.name" :src="p.image_url || '/assets/images/product-placeholder.svg'" class="rounded border bg-body" style="width:60px;height:60px;object-fit:cover;flex-shrink:0" x-on:error="$el.src='/assets/images/product-placeholder.svg'">
+                                                    <div x-show="isInCart(p.id)" class="pos-product-selected position-absolute top-0 start-100 translate-middle p-1 bg-success border border-light rounded-circle text-white d-flex align-items-center justify-content-center" style="width: 20px; height: 20px; font-size: 10px;">
                                                         <i class="bi bi-check"></i>
                                                     </div>
                                                 </div>
-                                                <div class="flex-grow-1" style="min-width: 0;">
-                                                    <div class="fw-bold text-truncate text-body cursor-pointer text-primary-hover mb-1" :title="p.name" x-text="p.name" @click="openProductModal(p)"></div>
-                                                    <div class="small text-body-secondary text-truncate mb-1" style="font-size: 10px;">
+                                                <div class="pos-product-details flex-grow-1" style="min-width: 0;">
+                                                    <div class="pos-product-name fw-bold text-truncate text-body cursor-pointer text-primary-hover mb-1" :title="p.name" x-text="p.name" @click="openProductModal(p)"></div>
+                                                    <div class="pos-product-classification small text-body-secondary text-truncate mb-1" style="font-size: 10px;">
                                                         <span x-show="p.category && p.category.name" class="me-2"><i class="bi bi-tag-fill me-1 text-primary opacity-50"></i><span x-text="p.category?.name || ''"></span></span>
                                                         <span x-show="p.brand && p.brand.name"><i class="bi bi-award-fill me-1 text-warning opacity-75"></i><span x-text="p.brand?.name || ''"></span></span>
                                                     </div>
-                                                    <div class="d-flex align-items-center gap-1 mt-1">
+                                                    <div class="pos-product-codes d-flex align-items-center gap-1 mt-1">
                                                         <span class="badge text-bg-secondary-subtle text-secondary-emphasis" style="font-size: 9px;" x-text="p.sku"></span>
                                                         <span x-show="p.weight_g" class="badge bg-body-secondary border text-body-secondary" style="font-size: 9px;" x-text="p.weight_g + 'g'"></span>
                                                     </div>
-                                                    <div class="text-body-tertiary text-truncate mt-1" style="font-size: 10px;" x-show="p.description" :title="p.description" x-text="p.description"></div>
+                                                    <div class="pos-product-description text-body-tertiary text-truncate mt-1" style="font-size: 10px;" x-show="p.description" :title="p.description" x-text="p.description"></div>
                                                 </div>
                                             </div>
-                                            <div class="d-flex justify-content-between align-items-center mb-2 px-2 py-2 bg-body-tertiary rounded">
-                                                <div class="d-flex flex-row align-items-center flex-wrap gap-2">
+                                            <div class="pos-product-pricing d-flex justify-content-between align-items-center mb-2 px-2 py-2 bg-body-tertiary rounded">
+                                                <div class="pos-product-prices d-flex flex-row align-items-center flex-wrap gap-2">
                                                     <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 text-decoration-line-through" x-show="p.mrp > (parseFloat(p.selling_price) * (1 + (parseFloat(p.tax_rate)||0)/100))" x-text="'MRP ₹' + parseFloat(p.mrp).toFixed(2)"></span>
                                                     <span class="badge bg-success text-white fw-bold shadow-sm" style="font-size: 13px;" x-text="'₹ ' + (parseFloat(p.selling_price) * (1 + (parseFloat(p.tax_rate)||0)/100)).toFixed(2)"></span>
                                                     <div class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25" x-show="p.default_discount > 0" style="font-size: 10px;"><span x-text="p.default_discount"></span><span x-text="p.default_discount_type === 'percent' ? '%' : ' Rs'"></span> OFF</div>
                                                 </div>
-                                                <div class="d-flex flex-row align-items-center gap-2">
+                                                <div class="pos-product-stock d-flex flex-row align-items-center gap-2">
+                                                    @if($customerPos ?? false)<span class="pos-stock-label">Stock</span>@endif
                                                     <span class="badge shadow-sm" 
                                                           :class="{
                                                               'bg-success': (getWarehouseStock(p) + getOversellStock(p)) > (p.min_stock_level || 0),
@@ -760,7 +760,8 @@
                                                     <span x-show="getOversellStock(p) > 0" class="badge text-bg-warning-subtle text-warning-emphasis border border-warning border-opacity-25 shadow-sm"><i class="bi bi-infinity"></i> <span x-text="getOversellStock(p)"></span></span>
                                                 </div>
                                             </div>
-                                            <div class="d-flex flex-wrap gap-1 mb-3" x-show="getProductPromotions(p).length > 0">
+                                            <div class="pos-product-offers d-flex flex-wrap gap-1 mb-3" x-show="getProductPromotions(p).length > 0">
+                                                @if($customerPos ?? false)
                                                 <div class="position-relative" x-data="{ showTooltip: false, pos: 'bottom' }" @mouseenter="showTooltip = true; pos = $event.clientY > window.innerHeight / 2 ? 'top' : 'bottom'" @mouseleave="showTooltip = false">
                                                     <span class="badge border text-bg-primary-subtle text-primary-emphasis border-primary" style="font-size: 10px; cursor: pointer;">
                                                         <i class="bi bi-tags me-1"></i> View Offers (<span x-text="getProductPromotions(p).length"></span>)
@@ -791,11 +792,14 @@
                                                         <div class="position-absolute bg-body border-secondary-subtle" :class="pos === 'top' ? 'border-bottom border-end' : 'border-top border-start'" :style="pos === 'top' ? 'width: 12px; height: 12px; transform: rotate(45deg); bottom: -6px; left: 20px; z-index: -1;' : 'width: 12px; height: 12px; transform: rotate(45deg); top: -6px; left: 20px; z-index: -1;'"></div>
                                                     </div>
                                                 </div>
+                                                @else
+                                                @include('orders.partials.product-offer-menu', ['surface' => 'grid'])
+                                                @endif
                                             </div>
                                             <div class="d-flex flex-column gap-2 mt-auto">
-                                                <div class="input-group shadow-sm flex-nowrap" style="min-height: 38px;">
+                                                <div class="pos-product-quantity input-group shadow-sm flex-nowrap" style="min-height: 38px;">
                                                     <button class="btn btn-outline-secondary px-2 flex-shrink-0" type="button" @click="updateQtyByProductId(p.id, -1)" :disabled="getCartItemQty(p.id) <= 0"><i class="bi bi-dash"></i></button>
-                                                    <input type="number" class="form-control text-center fw-bold px-1 no-spinners flex-grow-1" :value="getCartItemQty(p.id)" @change="setCartItemQty(p.id, $event.target.value)" min="0" :max="getMaxAllowedStock(p) || 9999" placeholder="Qty" :disabled="!canAddToCart(p) && getCartItemQty(p.id) === 0" style="min-width: 0;">
+                                                    <input type="number" class="form-control text-center fw-bold px-1 no-spinners flex-grow-1" :value="getCartItemQty(p.id)" @change="setCartItemQty(p.id, $event.target.value)" min="0" :max="getMaxAllowedStock(p) || 9999" placeholder="Qty" :aria-label="'Quantity for ' + p.name" :disabled="!canAddToCart(p) && getCartItemQty(p.id) === 0" style="min-width: 0;">
                                                     <button class="btn btn-outline-secondary px-2 flex-shrink-0" type="button" @click="updateQtyByProductId(p.id, 1)" :disabled="!canAddToCart(p)"><i class="bi bi-plus"></i></button>
                                                 </div>
                                             </div>
@@ -806,7 +810,7 @@
                         </div>
                         
                         {{-- Table View --}}
-                        <div class="table-responsive" x-show="viewMode === 'table'">
+                        <div class="table-responsive directory-table-region" x-show="viewMode === 'table'">
                             <table class="table table-hover mb-0">
                                 <thead class="order-themed-table-head">
                                     <tr>
@@ -847,6 +851,7 @@
                                                             <span x-show="p.weight_g" class="badge bg-body-secondary border text-body-secondary" style="font-size: 9px;" x-text="p.weight_g + 'g'"></span>
                                                         </div>
                                                         <div x-show="getProductPromotions(p).length > 0">
+                                                            @if($customerPos ?? false)
                                                             <div class="position-relative d-inline-block" x-data="{ showTooltip: false, pos: 'bottom' }" @mouseenter="showTooltip = true; pos = $event.clientY > window.innerHeight / 2 ? 'top' : 'bottom'" @mouseleave="showTooltip = false" :style="showTooltip ? 'z-index: 1050;' : ''">
                                                                 <button type="button" class="btn btn-sm btn-outline-success rounded-pill py-0 px-2 d-inline-flex align-items-center gap-1 bg-body" style="font-size: 10px;">
                                                                     <i class="bi bi-gift-fill"></i> <span x-text="getProductPromotions(p).length + ' Offers'"></span>
@@ -877,6 +882,9 @@
                                                                     <div class="position-absolute bg-body border-secondary-subtle" :class="pos === 'top' ? 'border-bottom border-end' : 'border-top border-start'" :style="pos === 'top' ? 'width: 12px; height: 12px; transform: rotate(45deg); bottom: -6px; left: 20px; z-index: -1;' : 'width: 12px; height: 12px; transform: rotate(45deg); top: -6px; left: 20px; z-index: -1;'"></div>
                                                                 </div>
                                                             </div>
+                                                            @else
+                                                            @include('orders.partials.product-offer-menu', ['surface' => 'table'])
+                                                            @endif
                                                         </div>
                                                     </div>
                                                 </div>
@@ -940,7 +948,7 @@
                             <span x-text="productTotal"></span> results
                         </div>
                         <div class="d-flex align-items-center gap-3">
-                            <button type="button" class="btn btn-primary btn-sm" x-show="cart.length > 0 && !isCartSidebarOpen" @click="isCartSidebarOpen = true" x-cloak>
+                            <button type="button" class="btn btn-primary btn-sm" x-show="cart.length > 0 && !isCartSidebarOpen" @click="isCartSidebarOpen = true; @if($customerPos ?? false)scrollToSection('pos-checkout')@endif" x-cloak>
                                 <i class="bi bi-cart-check"></i> View Cart & Checkout (<span x-text="cart.length"></span>)
                             </button>
                             <nav>
@@ -1058,13 +1066,15 @@
         </div>
 
         {{-- RIGHT: Cart Summary + Calculations + Offers + Place Order (Glossy Style) --}}
-        <div class="col-xl-4" x-show="isCartSidebarOpen" x-cloak x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-x-4" x-transition:enter-end="opacity-100 translate-x-0" x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100 translate-x-0" x-transition:leave-end="opacity-0 translate-x-4">
+        <div class="col-xl-4 pos-checkout-column" id="pos-checkout" x-show="isCartSidebarOpen || @json($customerPos ?? false)" x-cloak x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-x-4" x-transition:enter-end="opacity-100 translate-x-0" x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100 translate-x-0" x-transition:leave-end="opacity-0 translate-x-4">
             <div class="sticky-side-div" style="position: sticky; top: 24px;">
                 <div class="card shadow-sm border-start border-4 border-warning mb-4">
                     <div class="card-header bg-transparent border-bottom py-3 px-4 d-flex justify-content-between align-items-center">
                         <div>
                             <h5 class="mb-0 fw-bold"><i class="bi bi-cart3 me-2 text-primary"></i>Shopping Cart (<span x-text="cart.length" class="text-primary"></span>)</h5>
+                            @unless($customerPos ?? false)
                             <p class="mb-0 small text-body-secondary">Pinned summary for the order you’re building.</p>
+                            @endunless
                         </div>
                         <button type="button" class="btn btn-sm btn-outline-danger" x-show="cart.length > 0" @click="cart = []">
                             <i class="bi bi-trash3 me-1"></i> Clear
@@ -1343,7 +1353,9 @@
                             <div class="form-check form-switch d-flex align-items-center justify-content-between gap-3 p-0 m-0 cursor-pointer" @click="orderStatus = (orderStatus === 'future_order' ? 'pending' : 'future_order')">
                                 <div>
                                     <label class="form-check-label fw-bold mb-0 text-body-emphasis" for="futureOrderSwitch">Schedule Future Order</label>
+                                    @unless($customerPos ?? false)
                                     <div class="small text-body-secondary mt-1" style="font-size: 11px;">Save as a draft for later.</div>
+                                    @endunless
                                 </div>
                                 <input class="form-check-input fs-4 m-0" type="checkbox" role="switch" id="futureOrderSwitch" :checked="orderStatus === 'future_order'" @change="orderStatus = $event.target.checked ? 'future_order' : 'pending'" @click.stop>
                             </div>
@@ -1393,7 +1405,7 @@
                         </div>
                         
                         <button x-show="!isConfirmMode" type="button" @click.prevent="openOrderReviewModal()" :disabled="placing || cart.length === 0 || !partyId || !warehouseId"
-                            class="btn btn-primary w-100 py-3 fw-bold text-uppercase shadow-sm position-relative overflow-hidden" style="letter-spacing: 1px;">
+                            class="pos-original-review btn btn-primary w-100 py-3 fw-bold text-uppercase shadow-sm position-relative overflow-hidden" style="letter-spacing: 1px;">
                             <i class="bi bi-search me-2 fs-5 align-middle"></i>
                             <span x-text="editingOrderId ? 'Review Update' : (orderStatus === 'future_order' ? 'Review Future Order' : 'Review Order')" class="align-middle"></span>
                         </button>
@@ -1409,10 +1421,13 @@
                     </div>
                 </div>
             </div>
+            @if($customerPos ?? false)
+            @include('customers.partials.pos-checkout-footer')
+            @endif
         </div>
     </div>
 
-    <div class="card border-start border-4 border-danger shadow-sm rounded-5 overflow-hidden glass-panel mt-2 mb-4" x-show="partyId && !editingOrderId && !isConfirmMode && new URLSearchParams(window.location.search).get('step') !== 'review'" x-cloak>
+    <div id="pos-order-activity" class="card border-start border-4 border-danger shadow-sm rounded-5 overflow-hidden glass-panel mt-2 mb-4" x-show="partyId && !editingOrderId && !isConfirmMode && new URLSearchParams(window.location.search).get('step') !== 'review'" x-cloak>
         <div class="card-header bg-body-tertiary border-bottom-0 p-3 p-lg-4">
             <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
                 <div class="d-flex flex-wrap gap-2">
@@ -1420,10 +1435,12 @@
                     <button type="button" class="btn btn-sm rounded-pill px-4 fw-bold" :class="bottomTab === 'future' ? 'btn-primary' : 'btn-outline-secondary'" @click="bottomTab = 'future'; ">Future Orders</button>
                     <button type="button" class="btn btn-sm rounded-pill px-4 fw-bold" :class="bottomTab === 'tags' ? 'btn-primary' : 'btn-outline-secondary'" @click="bottomTab = 'tags'; ">Tagging</button>
                 </div>
+                @unless($customerPos ?? false)
                 <div class="text-lg-end">
                     <h5 class="mb-1 fw-bold text-body-emphasis"><i class="bi bi-layers me-2 text-primary"></i>Order Center</h5>
                     <p class="mb-0 small text-body-secondary">Tap an order to view its details.</p>
                 </div>
+                @endunless
             </div>
         </div>
         <div class="card-body p-4 p-lg-4">
@@ -2033,7 +2050,7 @@
 
     <!-- Order Review Modal -->
     <div class="modal fade" id="orderReviewModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-dialog modal-dialog-centered modal-lg {{ ($customerPos ?? false) ? '' : 'modal-dialog-scrollable' }}">
             <div class="modal-content border-0 shadow">
                 <div class="modal-header bg-primary bg-opacity-10 border-bottom-0 pb-3">
                     <h5 class="modal-title fw-bold text-primary"><i class="bi bi-card-checklist me-2"></i>Review Order Details</h5>
@@ -3107,6 +3124,12 @@
     }
 </style>
 
+@if($customerPos ?? false)
+@include('customers.partials.pos-styles')
+@else
+@include('orders.partials.create-ui-styles')
+@endif
+
 @push('scripts')
 @php
     $offersArray = $activeOffers->map(fn($o) => [
@@ -3494,7 +3517,7 @@ mapOrder(o) {
         showCustomerWorkspace: false,
         showCustomerAddresses: true,
         isCartSidebarOpen: false, useWalletBalance: false,
-        partyId: new URLSearchParams(window.location.search).get('customer_id') || '', defaultWarehouseId: '{{ $warehouses->where("is_default", true)->first()->id ?? ($warehouses->first()->id ?? "") }}', warehouseId: '{{ $warehouses->where("is_default", true)->first()->id ?? ($warehouses->first()->id ?? "") }}', previousWarehouseId: '{{ $warehouses->where("is_default", true)->first()->id ?? ($warehouses->first()->id ?? "") }}', shippingAddressId: '', billingAddressId: '', sameAsShipping: true, orderType: 'sale', shippingFee: 0,
+        partyId: initialCustomer?.id || new URLSearchParams(window.location.search).get('customer_id') || '', defaultWarehouseId: '{{ $warehouses->where("is_default", true)->first()->id ?? ($warehouses->first()->id ?? "") }}', warehouseId: '{{ $warehouses->where("is_default", true)->first()->id ?? ($warehouses->first()->id ?? "") }}', previousWarehouseId: '{{ $warehouses->where("is_default", true)->first()->id ?? ($warehouses->first()->id ?? "") }}', shippingAddressId: '', billingAddressId: '', sameAsShipping: true, orderType: 'sale', shippingFee: 0,
         orderDate: (() => { const d = new Date(); const o = d.getTimezoneOffset() * 60000; return new Date(d - o).toISOString().slice(0, 19).replace('T', ' '); })(),
         orderStatus: 'pending', futureOrderDate: '',
         editingOrderId: null,
