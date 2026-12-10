@@ -591,6 +591,7 @@ class ProductController extends Controller
             ->withSum(['stocks as stocks_sum_reserved_qty' => $stockScope], 'reserved_qty')
             ->withSum(['stocks as stocks_sum_dispatched_qty' => $stockScope], 'dispatched_qty')
             ->withMax(['stocks as stocks_max_allow_overselling' => $stockScope], 'allow_overselling')
+            ->withMax(['stocks as stocks_max_overselling_qty' => $stockScope], 'overselling_qty')
             ->withSum(['pendingOrderItems as pending_orders_qty' => $pendingOrderScope], 'quantity');
 
         if ($request->filled('q')) {
@@ -613,20 +614,40 @@ class ProductController extends Controller
         }
 
         if ($request->filled('stock')) {
+            // For one warehouse, classify by the same remaining capacity as
+            // availableStockFor(), including explicit false/zero overrides.
+            $physical = '(COALESCE(stocks_sum_quantity, 0) - COALESCE(stocks_sum_reserved_qty, 0) - COALESCE(pending_orders_qty, 0))';
+            $capacity = $physical.' + CASE WHEN COALESCE(stocks_max_allow_overselling, products.allow_overselling, 0) = 1 THEN COALESCE(stocks_max_overselling_qty, NULLIF(products.overselling_qty, 0), 999) ELSE 0 END';
             if ($request->stock === 'available' || $request->stock === 'in-stock') {
-                $query->havingRaw('((COALESCE(stocks_sum_quantity, 0) - COALESCE(stocks_sum_reserved_qty, 0) - COALESCE(pending_orders_qty, 0)) > 0 OR `products`.`allow_overselling` = 1 OR stocks_max_allow_overselling = 1)');
+                if ($request->filled('warehouse_id')) {
+                    $query->havingRaw('('.$capacity.') > 0');
+                } else {
+                    $query->havingRaw('('.$physical.' > 0 OR `products`.`allow_overselling` = 1 OR stocks_max_allow_overselling = 1)');
+                }
             } elseif ($request->stock === 'low-stock' || $request->stock === 'low_stock') {
-                $query->havingRaw('((COALESCE(stocks_sum_quantity, 0) - COALESCE(stocks_sum_reserved_qty, 0) - COALESCE(pending_orders_qty, 0)) > 0 AND (COALESCE(stocks_sum_quantity, 0) - COALESCE(stocks_sum_reserved_qty, 0) - COALESCE(pending_orders_qty, 0)) <= COALESCE(min_stock_level, 0))');
+                $query->havingRaw('('.$physical.' > 0 AND '.$physical.' <= COALESCE(min_stock_level, 0))');
             } elseif ($request->stock === 'out_of_stock' || $request->stock === 'out-of-stock') {
-                $query->havingRaw('((COALESCE(stocks_sum_quantity, 0) - COALESCE(stocks_sum_reserved_qty, 0) - COALESCE(pending_orders_qty, 0)) <= 0 AND (`products`.`allow_overselling` = 0 OR `products`.`allow_overselling` IS NULL) AND (stocks_max_allow_overselling = 0 OR stocks_max_allow_overselling IS NULL))');
+                if ($request->filled('warehouse_id')) {
+                    $query->havingRaw('('.$capacity.') <= 0');
+                } else {
+                    $query->havingRaw('('.$physical.' <= 0 AND (`products`.`allow_overselling` = 0 OR `products`.`allow_overselling` IS NULL) AND (stocks_max_allow_overselling = 0 OR stocks_max_allow_overselling IS NULL))');
+                }
             }
         }
 
         // Exclude products where SKU is explicitly disabled at the product level
         $query->where('products.is_sku_enabled', true);
+        // Apply the selected warehouse's explicit SKU disable before pagination,
+        // so browser and native clients share eligible records and totals.
+        if ($request->filled('warehouse_id')) {
+            $query->whereDoesntHave('stocks', function ($stock) use ($request) {
+                $stock->where('warehouse_id', $request->integer('warehouse_id'))
+                    ->where('is_sku_enabled', false);
+            });
+        }
 
         $perPage = max(1, min(100, (int) $request->input('perPage', 12)));
-        $paginator = $query->latest()->paginate($perPage);
+        $paginator = $query->latest('products.created_at')->orderByDesc('products.id')->paginate($perPage);
 
         $data = $paginator->through(function (Product $p) {
             $totalQty = (float) ($p->stocks_sum_quantity ?? 0);

@@ -542,7 +542,14 @@ document.addEventListener('alpine:init', () => {
       const displayName = buildFullName(firstName, middleName, lastName) || u.name;
       const device = u.last_login_at ? String(u.device_type ?? '').trim().toLowerCase() : '';
       const loginSource = device === 'mobile' ? 'Mobile' : device === 'web' ? 'Web' : 'Unknown';
+      const activeLoginSources = [
+        { label: 'Web', icon: 'bi-laptop', count: Number(u.active_web_sessions || 0), tone: 'primary' },
+        { label: 'Mobile', icon: 'bi-phone', count: Number(u.active_mobile_sessions || 0), tone: 'info' },
+      ].filter(source => source.count > 0);
       return {
+        activeLoginSources,
+        presenceLabel: activeLoginSources.length ? 'Active on ' + activeLoginSources.map(source => source.label + ' (' + source.count + ')').join(' and ') : (u.is_online ? 'Online' : 'Offline'),
+        presenceSourceIcon: activeLoginSources.length > 1 ? 'bi-pc-display' : (activeLoginSources[0]?.icon || (loginSource === 'Mobile' ? 'bi-phone' : loginSource === 'Web' ? 'bi-laptop' : 'bi-question-circle')),
         employeeIdLabel: String(u.employee_id ?? '').trim() ? 'Emp ID: ' + String(u.employee_id).trim() : 'Sys ID: ' + u.id,
         loginSource,
         loginSourceIcon: loginSource === 'Mobile' ? 'bi-phone' : loginSource === 'Web' ? 'bi-laptop' : 'bi-question-circle',

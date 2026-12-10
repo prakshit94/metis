@@ -239,3 +239,18 @@ blank cells, invalid dates/weekdays/times, duplicate employees/dates, access
 checks, preview signatures/stale data, reimports, legacy compatibility and
 unchanged leave/attendance/balances. `node tests/regression/hr_workspaces.mjs`
 also covers planned leave calendar markers, file validation and preview paging.
+
+### Sales product SKU and warehouse eligibility
+
+Use a disposable MySQL server. The regression bootstrap creates an isolated schema; the fixtures are rolled back.
+
+```sh
+METIS_TEST_MYSQL_SOCKET=/path/to/disposable/mysql.sock php tests/regression/order_product_eligibility.php
+node tests/regression/order_product_eligibility.mjs
+```
+
+Covers product/warehouse SKU disables before pagination, stable pages, cross-warehouse selection, fresh cart ID lookups, overselling false/zero overrides, exhausted capacity and low-stock classification. The web script exercises the actual Create Order filtering and warehouse-cart methods.
+
+Run `node tests/regression/trip_active_entry.mjs` for the trip header's running-trip End action, stale-state recheck and failed-check guard. This uses the real Blade JavaScript with stubbed reads and changes no trip data.
+
+Orders register parity: run `order_register_parity.php` against the disposable MySQL socket for metadata, list/export filter equivalence, stock/payment detail classification and permission-safe cached trends. `order_register_export.mjs` exercises the real web export URL construction without modifying application data. The app feature map and verification boundaries are in the mobile checkout's `docs/ORDERS_REGISTER_PARITY.md`.

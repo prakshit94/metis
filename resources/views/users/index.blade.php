@@ -468,8 +468,8 @@
                                                                 <span class="position-absolute bottom-0 end-0 border border-2 border-body rounded-circle d-flex align-items-center justify-content-center" 
                                                                       :class="user.is_online ? 'bg-success text-white' : 'bg-secondary text-white'" 
                                                                       style="width: 18px; height: 18px; font-size: 9px; right: -2px !important; bottom: -2px !important;"
-                                                                      :title="user.is_online ? 'Online; last login via ' + user.loginSource : 'Offline'">
-                                                                    <i :class="'bi ' + user.loginSourceIcon"></i>
+                                                                      :title="user.presenceLabel">
+                                                                    <i :class="'bi ' + user.presenceSourceIcon"></i>
                                                                 </span>
                                                             </div>
                                                             <div>
@@ -535,7 +535,16 @@
                                                                     <span class="user-presence-dot" aria-hidden="true"></span>
                                                                     <span x-text="user.is_online ? 'Online' : 'Offline'"></span>
                                                                 </span>
-                                                                <span class="user-activity-badge"
+                                                                <template x-for="source in user.activeLoginSources" :key="source.label">
+                                                                    <span class="user-activity-badge"
+                                                                          :class="'bg-' + source.tone + '-subtle text-' + source.tone + '-emphasis border-' + source.tone + '-subtle'"
+                                                                          :title="source.count + ' active ' + source.label.toLowerCase() + ' session' + (source.count === 1 ? '' : 's')">
+                                                                        <i class="bi" :class="source.icon" aria-hidden="true"></i>
+                                                                        <span x-text="source.label"></span>
+                                                                        <span x-show="source.count > 1" x-text="source.count"></span>
+                                                                    </span>
+                                                                </template>
+                                                                <span class="user-activity-badge" x-show="!user.activeLoginSources.length"
                                                                       :class="user.loginSource === 'Mobile' ? 'bg-info-subtle text-info-emphasis border-info-subtle' : user.loginSource === 'Web' ? 'bg-primary-subtle text-primary-emphasis border-primary-subtle' : 'bg-secondary-subtle text-secondary-emphasis border-secondary-subtle'"
                                                                       title="Source of the latest successful login">
                                                                     <i class="bi" :class="user.loginSourceIcon" aria-hidden="true"></i>

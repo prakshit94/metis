@@ -104,6 +104,8 @@ class UserController extends Controller implements HasMiddleware
                 '(EXISTS ('.$activeSessions->toSql().') OR EXISTS ('.$activeTokens->toSql().')) as is_online',
                 [...$activeSessions->getBindings(), ...$activeTokens->getBindings()]
             )
+            ->selectSub((clone $activeSessions)->select(DB::raw('COUNT(*)')), 'active_web_sessions')
+            ->selectSub((clone $activeTokens)->select(DB::raw('COUNT(*)')), 'active_mobile_sessions')
             ->with(['allRoles', 'roles.permissions', 'permissions', 'department', 'manager', 'office:id,team_id,name,code'])
             // LOB restriction: if the requesting user belongs to a team, only
             // show users who are also assigned to that same team.
@@ -208,6 +210,8 @@ class UserController extends Controller implements HasMiddleware
             $user->lob_team_name = $team?->name;
             $user->lob_team_code = $team?->code;
             $user->is_online = (bool) $user->getAttribute('is_online');
+            $user->active_web_sessions = (int) $user->getAttribute('active_web_sessions');
+            $user->active_mobile_sessions = (int) $user->getAttribute('active_mobile_sessions');
 
             $latestLogin = $latestLoginHistories[$user->id] ?? null;
             $user->last_login_at = $latestLogin ? $latestLogin->attempted_at : null;

@@ -38,8 +38,9 @@
     34 => 'Spatie\\Activitylog\\ActivitylogServiceProvider',
     35 => 'Spatie\\Permission\\PermissionServiceProvider',
     36 => 'App\\Providers\\AppServiceProvider',
-    37 => 'App\\Providers\\EventServiceProvider',
-    38 => 'App\\Storefront\\Providers\\StorefrontServiceProvider',
+    37 => 'App\\Providers\\TripServiceProvider',
+    38 => 'App\\Providers\\EventServiceProvider',
+    39 => 'App\\Storefront\\Providers\\StorefrontServiceProvider',
   ),
   'eager' => 
   array (
@@ -65,8 +66,9 @@
     19 => 'Spatie\\Activitylog\\ActivitylogServiceProvider',
     20 => 'Spatie\\Permission\\PermissionServiceProvider',
     21 => 'App\\Providers\\AppServiceProvider',
-    22 => 'App\\Providers\\EventServiceProvider',
-    23 => 'App\\Storefront\\Providers\\StorefrontServiceProvider',
+    22 => 'App\\Providers\\TripServiceProvider',
+    23 => 'App\\Providers\\EventServiceProvider',
+    24 => 'App\\Storefront\\Providers\\StorefrontServiceProvider',
   ),
   'deferred' => 
   array (

@@ -48,11 +48,22 @@ class AuthController extends Controller
     public function me(Request $request): JsonResponse
     {
         $user = $request->user();
+        // Add profile labels without exposing unrelated records or changing grants.
+        $user->loadMissing([
+            'department:id,name,code',
+            'manager:id,name,first_name,middle_name,last_name,employee_id',
+            'designationRel:id,name',
+            'employmentTypeRel:id,name',
+            'office:id,name,code,address,address_line_1,address_line_2,village_name,post_office,taluka,district,city,state,pincode',
+        ]);
 
         return response()->json([
             'user' => $user,
             'roles' => $user->getRoleNames()->values(),
             'permissions' => $user->getAllPermissions()->pluck('name')->values(),
+            // Report effective gates for native navigation; grants and business rules are unchanged.
+            'capabilities' => collect(['trips-use', 'trips-review-direct-reports', 'stockmanagement-view', 'product-view', 'analytics-view', 'purchaseorder-view', 'purchaseorder-approve'])
+                ->mapWithKeys(fn (string $ability) => [$ability => $user->can($ability)]),
             'team_id' => getPermissionsTeamId(),
         ]);
     }
@@ -458,9 +469,9 @@ class AuthController extends Controller
     {
         Event::dispatch(new Login('sanctum', $user, false)); // fires the Login event → LogAuthenticationAttempts
 
-        // One account has one active login. This clears prior browser sessions,
-        // API tokens, and remember-me cookies before issuing the new token.
-        $this->invalidateExistingCredentials($user);
+        // Replace only the previous mobile credential. Browser sessions and
+        // remember-me cookies belong to the independent web login channel.
+        $user->tokens()->delete();
 
         $deviceName = $this->extractDeviceName($request);
         $expiresAt = Carbon::now()->addDays(self::TOKEN_EXPIRY_DAYS);
@@ -491,8 +502,8 @@ class AuthController extends Controller
      */
     private function issueWebSession(Request $request, User $user): RedirectResponse
     {
-        // A new browser login invalidates every older browser and mobile login.
-        $this->invalidateExistingCredentials($user);
+        // Replace previous browser sessions without revoking the mobile login.
+        $this->invalidateExistingWebSessions($user);
 
         if ($request->session()->has('impersonated_by')) {
             $request->session()->forget(['impersonated_by', 'impersonation_original_team_id',
@@ -525,16 +536,14 @@ class AuthController extends Controller
     }
 
     /**
-     * Enforce the application's single-active-login policy.
+     * Enforce one active browser login independently of the mobile token.
      *
      * Rotating the remember token is required in addition to deleting database
      * sessions: an old "remember me" cookie could otherwise create a fresh
      * session after its original session was removed.
      */
-    private function invalidateExistingCredentials(User $user): void
+    private function invalidateExistingWebSessions(User $user): void
     {
-        $user->tokens()->delete();
-
         if (config('session.driver') === 'database') {
             DB::table(config('session.table', 'sessions'))
                 ->where('user_id', $user->id)

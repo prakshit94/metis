@@ -587,6 +587,65 @@
                 </li>
                 @endcanany
 
+                @canany(['trips-use', 'trips-review-direct-reports', 'trips-manage-settings', 'trips-manage-maps'])
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('trips.*') ? 'active' : 'collapsed' }}"
+                       href="#" data-bs-toggle="collapse" data-bs-target="#employeeTripsSubmenu"
+                       aria-expanded="{{ request()->routeIs('trips.*') ? 'true' : 'false' }}" aria-controls="employeeTripsSubmenu">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="flex-shrink-0" aria-hidden="true" focusable="false" viewBox="0 0 16 16">
+  <path d="M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10m0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6"/>
+</svg>
+                        <span class="text-truncate flex-grow-1" style="min-width: 0;">Employee Trips</span>
+                        <i class="bi bi-chevron-down ms-auto"></i>
+                    </a>
+                    <div class="collapse {{ request()->routeIs('trips.*') ? 'show' : '' }}" id="employeeTripsSubmenu">
+                        <ul class="nav nav-submenu">
+                @canany(['trips-use', 'trips-review-direct-reports'])
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('trips.index') ? 'active' : '' }}" href="{{ route('trips.index') }}">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="flex-shrink-0" aria-hidden="true" focusable="false" viewBox="0 0 16 16">
+  <path d="M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10m0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6"/>
+</svg>
+                        <span class="text-truncate flex-grow-1" style="min-width: 0;">All Trips</span>
+                    </a>
+                </li>
+                @endcanany
+
+                @can('trips-manage-settings')
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('trips.settings') && request('kind', 'purpose') !== 'vehicle' ? 'active' : '' }}" href="{{ route('trips.settings', ['kind' => 'purpose']) }}">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="flex-shrink-0" aria-hidden="true" focusable="false" viewBox="0 0 16 16">
+  <path fill-rule="evenodd" d="M5 11.5a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1-.5-.5M3.854 2.146a.5.5 0 0 1 0 .708l-1.5 1.5a.5.5 0 0 1-.708 0l-.5-.5a.5.5 0 1 1 .708-.708L2 3.293l1.146-1.147a.5.5 0 0 1 .708 0m0 4a.5.5 0 0 1 0 .708l-1.5 1.5a.5.5 0 0 1-.708 0l-.5-.5a.5.5 0 1 1 .708-.708L2 7.293l1.146-1.147a.5.5 0 0 1 .708 0m0 4a.5.5 0 0 1 0 .708l-1.5 1.5a.5.5 0 0 1-.708 0l-.5-.5a.5.5 0 0 1 .708-.708l.146.147 1.146-1.147a.5.5 0 0 1 .708 0"/>
+</svg>
+                        <span class="text-truncate flex-grow-1" style="min-width: 0;">Trip Purposes</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('trips.settings') && request('kind') === 'vehicle' ? 'active' : '' }}" href="{{ route('trips.settings', ['kind' => 'vehicle']) }}">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="flex-shrink-0" aria-hidden="true" focusable="false" viewBox="0 0 16 16">
+  <path d="M2.52 3.515A2.5 2.5 0 0 1 4.82 2h6.362c1 0 1.904.596 2.298 1.515l.792 1.848c.075.175.21.319.38.404.5.25.855.715.965 1.262l.335 1.679q.05.242.049.49v.413c0 .814-.39 1.543-1 1.997V13.5a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1-.5-.5v-1.338c-1.292.048-2.745.088-4 .088s-2.708-.04-4-.088V13.5a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1-.5-.5v-1.892c-.61-.454-1-1.183-1-1.997v-.413a2.5 2.5 0 0 1 .049-.49l.335-1.68c.11-.546.465-1.012.964-1.261a.8.8 0 0 0 .381-.404l.792-1.848ZM3 10a1 1 0 1 0 0-2 1 1 0 0 0 0 2m10 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2M6 8a1 1 0 0 0 0 2h4a1 1 0 1 0 0-2zM2.906 5.189a.51.51 0 0 0 .497.731c.91-.073 3.35-.17 4.597-.17s3.688.097 4.597.17a.51.51 0 0 0 .497-.731l-.956-1.913A.5.5 0 0 0 11.691 3H4.309a.5.5 0 0 0-.447.276L2.906 5.19Z"/>
+</svg>
+                        <span class="text-truncate flex-grow-1" style="min-width: 0;">Vehicle Types</span>
+                    </a>
+                </li>
+                @endcan
+
+                @can('trips-manage-maps')
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('trips.maps.*') ? 'active' : '' }}" href="{{ route('trips.maps.settings') }}">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="flex-shrink-0" aria-hidden="true" focusable="false" viewBox="0 0 16 16">
+  <path fill-rule="evenodd" d="M15.817.113A.5.5 0 0 1 16 .5v14a.5.5 0 0 1-.402.49l-5 1a.5.5 0 0 1-.196 0L5.5 15.01l-4.902.98A.5.5 0 0 1 0 15.5v-14a.5.5 0 0 1 .402-.49l5-1a.5.5 0 0 1 .196 0L10.5.99l4.902-.98a.5.5 0 0 1 .415.103M10 1.91l-4-.8v12.98l4 .8zm1 12.98 4-.8V1.11l-4 .8zm-6-.8V1.11l-4 .8v12.98z"/>
+</svg>
+                        <span class="text-truncate flex-grow-1" style="min-width: 0;">Google Maps Settings</span>
+                    </a>
+                </li>
+                @endcan
+
+                        </ul>
+                    </div>
+                </li>
+                @endcanany
+
                 @canany(['attendance-view', 'leave-view'])
                 <li class="nav-item">
                     <a class="nav-link {{ in_array($current, ['attendances', 'leaves']) ? 'active' : 'collapsed' }}"

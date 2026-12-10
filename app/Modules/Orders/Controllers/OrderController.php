@@ -114,21 +114,7 @@ class OrderController extends Controller implements HasMiddleware
         }
         $request->validate($filterRules);
 
-        // The UI sends explicit boundaries. Also support the same preset when
-        // this endpoint is called directly without explicit dates.
-        if ($request->filled('date') && ! $request->filled('from_date') && ! $request->filled('to_date')) {
-            $today = Carbon::today();
-            [$from, $to] = match ($request->input('date')) {
-                'today' => [$today->copy(), $today->copy()],
-                'yesterday' => [$today->copy()->subDay(), $today->copy()->subDay()],
-                'week', '7d' => [$today->copy()->subDays(7), $today->copy()],
-                'month', '30d' => [$today->copy()->subDays(30), $today->copy()],
-                'this_month' => [$today->copy()->startOfMonth(), $today->copy()],
-                'prev_month', 'last_month' => [$today->copy()->subMonthNoOverflow()->startOfMonth(), $today->copy()->subMonthNoOverflow()->endOfMonth()],
-                'this_year' => [$today->copy()->startOfYear(), $today->copy()],
-            };
-            $request->merge(['from_date' => $from->toDateString(), 'to_date' => $to->toDateString()]);
-        }
+        $this->resolveRegisterDates($request);
 
         $query = Order::with([
             'office:id,team_id,name,code',
@@ -167,26 +153,7 @@ class OrderController extends Controller implements HasMiddleware
         $user = auth()->user();
         $this->applyOrderActionPermissionScope($query, $user);
 
-        // Read-only payment filtering follows completed payments, including legacy invoices with stale status.
-        if ($request->filled('payment_status')) {
-            $paymentStatuses = array_values(array_intersect(
-                array_map('trim', explode(',', $request->input('payment_status'))),
-                ['paid', 'unpaid', 'partially_paid', 'refunded', 'partially_refunded', 'cancelled', 'no_invoice']
-            ));
-            $query->where(function ($paymentQuery) use ($paymentStatuses) {
-                $invoiceStatuses = array_values(array_diff($paymentStatuses, ['no_invoice']));
-                if ($invoiceStatuses) {
-                    $paymentQuery->whereHas('invoice', fn ($invoice) => $invoice->wherePaymentStatusIn($invoiceStatuses));
-                }
-                if (in_array('no_invoice', $paymentStatuses, true)) {
-                    $method = $invoiceStatuses ? 'orWhereDoesntHave' : 'whereDoesntHave';
-                    $paymentQuery->$method('invoice');
-                }
-                if (! $paymentStatuses) {
-                    $paymentQuery->whereRaw('1 = 0');
-                }
-            });
-        }
+        $this->applyRegisterPaymentFilter($query, $request);
 
         if ($request->filled('search')) {
             $s = trim($request->search);
@@ -204,136 +171,7 @@ class OrderController extends Controller implements HasMiddleware
             });
         }
 
-        if ($request->input('status') === '__no_status_selected__') {
-            $query->whereRaw('1 = 0');
-        } elseif ($request->filled('status')) {
-            $requestedStatuses = array_filter(array_map('trim', explode(',', $request->status)));
-            $hasFutureOrder = in_array('future_order', $requestedStatuses, true);
-            $hasPending = in_array('pending', $requestedStatuses, true);
-            $hasUnfulfillable = in_array('unfulfillable', $requestedStatuses, true);
-            $hasDeliveryAttempted = in_array('delivery_attempted', $requestedStatuses, true);
-            $hasDispatched = in_array('dispatched', $requestedStatuses, true);
-            $hasReturnRequested = in_array('return_requested', $requestedStatuses, true);
-            $hasReturned = in_array('returned', $requestedStatuses, true);
-
-            $realStatuses = array_values(array_filter($requestedStatuses, fn ($s) => ! in_array($s, ['future_order', 'pending', 'unfulfillable', 'delivery_attempted', 'dispatched', 'return_requested', 'returned'])));
-
-            $query->where(function ($q) use ($hasFutureOrder, $hasPending, $hasUnfulfillable, $realStatuses, $hasDispatched, $hasDeliveryAttempted, $hasReturnRequested, $hasReturned) {
-                $first = true;
-
-                if ($hasFutureOrder) {
-                    $q->where('status', 'future_order');
-                    $first = false;
-                }
-
-                if ($hasPending) {
-                    $method = $first ? 'where' : 'orWhere';
-                    $q->$method(function ($sq) {
-                        $sq->where('status', 'pending')
-                            ->whereDoesntHave('items', function ($itemQuery) {
-                                $itemQuery->leftJoin('stocks', function ($join) {
-                                    $join->on('order_items.product_id', '=', 'stocks.product_id')
-                                        ->whereColumn('stocks.warehouse_id', 'orders.warehouse_id');
-                                })->where(function ($sub) {
-                                    $sub->whereNull('stocks.id')
-                                        ->orWhereRaw('order_items.quantity > (stocks.quantity - stocks.reserved_qty)');
-                                });
-                            });
-                    });
-                    $first = false;
-                }
-
-                if ($hasUnfulfillable) {
-                    $method = $first ? 'where' : 'orWhere';
-                    $q->$method(function ($sq) {
-                        $sq->where('status', 'pending')
-                            ->whereHas('items', function ($itemQuery) {
-                                $itemQuery->leftJoin('stocks', function ($join) {
-                                    $join->on('order_items.product_id', '=', 'stocks.product_id')
-                                        ->whereColumn('stocks.warehouse_id', 'orders.warehouse_id');
-                                })->where(function ($sub) {
-                                    $sub->whereNull('stocks.id')
-                                        ->orWhereRaw('order_items.quantity > (stocks.quantity - stocks.reserved_qty)');
-                                });
-                            });
-                    });
-                    $first = false;
-                }
-
-                if ($hasDispatched) {
-                    $method = $first ? 'where' : 'orWhere';
-                    $q->$method(function ($sq) {
-                        $sq->whereIn('status', ['dispatched'])
-                            ->whereDoesntHave('shipments', function ($ssq) {
-                                $ssq->where('delivery_attempts', '>', 0);
-                            });
-                    });
-                    $first = false;
-                }
-
-                if ($hasDeliveryAttempted) {
-                    $method = $first ? 'where' : 'orWhere';
-                    $q->$method(function ($sq) {
-                        $sq->whereIn('status', ['dispatched'])
-                            ->whereHas('shipments', function ($ssq) {
-                                $ssq->where('delivery_attempts', '>', 0);
-                            });
-                    });
-                    $first = false;
-                }
-
-                if ($hasReturnRequested) {
-                    $method = $first ? 'where' : 'orWhere';
-                    $q->$method(function ($sq) {
-                        $sq->whereHas('orderReturns', function ($returnQuery) {
-                            $returnQuery->whereNotIn('status', ['completed', 'rejected'])
-                                ->whereNotExists(function ($newerReturn) {
-                                    $newerReturn->select(DB::raw(1))
-                                        ->from('order_returns as newer_order_returns')
-                                        ->whereColumn('newer_order_returns.order_id', 'order_returns.order_id')
-                                        ->whereColumn('newer_order_returns.id', '>', 'order_returns.id');
-                                });
-                        });
-                    });
-                    $first = false;
-                }
-
-                if ($hasReturned) {
-                    $method = $first ? 'where' : 'orWhere';
-                    $q->$method(function ($sq) {
-                        $sq->whereHas('orderReturns', function ($returnQuery) {
-                            $returnQuery->where('status', 'completed')
-                                ->whereNotExists(function ($newerReturn) {
-                                    $newerReturn->select(DB::raw(1))
-                                        ->from('order_returns as newer_order_returns')
-                                        ->whereColumn('newer_order_returns.order_id', 'order_returns.order_id')
-                                        ->whereColumn('newer_order_returns.id', '>', 'order_returns.id');
-                                });
-                        })->orWhere(function ($legacyReturned) {
-                            $legacyReturned->where('orders.status', 'returned')
-                                ->where(function ($noActiveReturn) {
-                                    $noActiveReturn->whereDoesntHave('orderReturns')
-                                        ->orWhereHas('orderReturns', function ($returnQuery) {
-                                            $returnQuery->where('status', 'rejected')
-                                                ->whereNotExists(function ($newerReturn) {
-                                                    $newerReturn->select(DB::raw(1))
-                                                        ->from('order_returns as newer_order_returns')
-                                                        ->whereColumn('newer_order_returns.order_id', 'order_returns.order_id')
-                                                        ->whereColumn('newer_order_returns.id', '>', 'order_returns.id');
-                                                });
-                                        });
-                                });
-                        });
-                    });
-                    $first = false;
-                }
-
-                if (! empty($realStatuses)) {
-                    $method = $first ? 'whereIn' : 'orWhereIn';
-                    $q->$method('status', $realStatuses);
-                }
-            });
-        }
+        $this->applyRegisterStatusFilter($query, $request);
 
         if ($request->filled('product')) {
             $productIds = array_filter(array_map('intval', explode(',', $request->product)));
@@ -439,7 +277,13 @@ class OrderController extends Controller implements HasMiddleware
         // Stats Query (Cached)
         $statsQuery = clone $query;
         $statsVersion = Cache::get('order_stats_version', 0);
-        $statsFilterHash = md5(json_encode($request->except(['page', 'limit', 'sort_field', 'sort_direction'])));
+        $visibilityHash = md5(json_encode([
+            $user?->getRoleNames()->sort()->values()->all() ?? [],
+            $user?->getAllPermissions()->pluck('name')->sort()->values()->all() ?? [],
+            $user?->lob_state_name,
+        ]));
+
+        $statsFilterHash = md5($visibilityHash.json_encode($request->except(['page', 'limit', 'sort_field', 'sort_direction', 'include_options'])));
         $cacheKey = 'order_stats_'.$statsVersion.'_'.auth()->id().'_'.$statsFilterHash;
         $stats = Cache::remember($cacheKey, 300, function () use ($statsQuery) {
             $statsQuery->setEagerLoads([]);
@@ -619,49 +463,7 @@ class OrderController extends Controller implements HasMiddleware
         $orders = $query->paginate($perPage);
         app(\App\Services\OrderAttribution::class)->attach($orders->getCollection());
 
-        $productWarehousePairs = [];
-        foreach ($orders as $order) {
-            if ($order->status === 'pending') {
-                foreach ($order->items as $item) {
-                    if ($order->warehouse_id) {
-                        $productWarehousePairs[] = [$item->product_id, $order->warehouse_id];
-                    }
-                }
-            }
-        }
-
-        if (! empty($productWarehousePairs)) {
-            $productIds = array_unique(array_column($productWarehousePairs, 0));
-            $warehouseIds = array_unique(array_column($productWarehousePairs, 1));
-
-            $stocks = Stock::whereIn('product_id', $productIds)
-                ->whereIn('warehouse_id', $warehouseIds)
-                ->get()
-                ->keyBy(function ($stock) {
-                    return $stock->product_id.'_'.$stock->warehouse_id;
-                });
-
-            foreach ($orders as $order) {
-                if ($order->status === 'pending') {
-                    $order->is_unfulfillable = false;
-                    foreach ($order->items as $item) {
-                        if ($order->warehouse_id) {
-                            $key = $item->product_id.'_'.$order->warehouse_id;
-                            $stock = $stocks->get($key);
-                            $available = $stock ? ($stock->quantity - $stock->reserved_qty) : 0;
-                            if ($item->quantity > $available) {
-                                $item->is_out_of_stock = true;
-                                $item->available_stock = $available;
-                                $order->is_unfulfillable = true;
-                            } else {
-                                $item->is_out_of_stock = false;
-                                $item->available_stock = $available;
-                            }
-                        }
-                    }
-                }
-            }
-        }
+        $this->decorateRegisterStock($orders->getCollection());
 
         $statusesList = $this->allowedOrderFilterStatuses($user);
         $productsList = Cache::remember('products_list_filter', 3600, function () {
@@ -734,11 +536,12 @@ class OrderController extends Controller implements HasMiddleware
 
         // 7 Day Trends Data (scoped by LOB state for non-global users)
         $lobStateForTrends = $user?->lob_state_name;
-        $trendsCacheKey = 'order_trends_7_days_'.auth()->id().($lobStateForTrends ? '_'.md5($lobStateForTrends) : '');
-        $trendsData = Cache::remember($trendsCacheKey, 300, function () use ($lobStateForTrends) {
+        $trendsCacheKey = 'order_trends_7_days_scoped_v2_'.auth()->id().'_'.$visibilityHash.($lobStateForTrends ? '_'.md5($lobStateForTrends) : '');
+        $trendsData = Cache::remember($trendsCacheKey, 300, function () use ($lobStateForTrends, $user) {
             $trendsQuery = Order::where('order_date', '>=', now()->subDays(6)->startOfDay())
-                ->when($lobStateForTrends, fn ($q) => $q->where('shipping_state', $lobStateForTrends))
-                ->groupBy(DB::raw('DATE(order_date)'))
+                ->when($lobStateForTrends, fn ($q) => $q->where('shipping_state', $lobStateForTrends));
+            $this->applyOrderActionPermissionScope($trendsQuery, $user);
+            $trendsQuery = $trendsQuery->groupBy(DB::raw('DATE(order_date)'))
                 ->orderBy(DB::raw('DATE(order_date)'))
                 ->get([
                     DB::raw('DATE(order_date) as date'),
@@ -779,6 +582,18 @@ class OrderController extends Controller implements HasMiddleware
                 'villages' => $villagesList,
                 'carriers' => $carriersList,
                 'carrierProvidersMap' => $carrierProvidersMap,
+                // Opt-in register metadata for native clients, using the same
+                // scoped lists and active reason catalogs as the web view.
+                ...($request->boolean('include_options') ? [
+                    'products' => $productsList,
+                    'warehouses' => $warehousesList,
+                    'reasons' => [
+                        'return' => $returnReasons,
+                        'reschedule' => $rescheduleReasons,
+                        'delivery_failure' => $deliveryFailureReasons,
+                        'cancel' => $cancelReasons,
+                    ],
+                ] : []),
             ]);
         }
 
@@ -801,6 +616,243 @@ class OrderController extends Controller implements HasMiddleware
             'warehousesList',
             'warehouseStats'
         ));
+    }
+
+    /** Shared read filters: exports and the paged register must describe the same orders. */
+    private function resolveRegisterDates(Request $request): void
+    {
+        $request->validate([
+            'date' => 'nullable|in:today,yesterday,week,7d,month,30d,this_month,prev_month,last_month,this_year',
+            'from_date' => 'nullable|date_format:Y-m-d',
+            'to_date' => 'nullable|date_format:Y-m-d'.($request->filled('from_date') ? '|after_or_equal:from_date' : ''),
+            'dispatch_from_date' => 'nullable|date_format:Y-m-d',
+            'dispatch_to_date' => 'nullable|date_format:Y-m-d'.($request->filled('dispatch_from_date') ? '|after_or_equal:dispatch_from_date' : ''),
+        ]);
+        // The UI sends explicit boundaries. Also support the same preset when
+        // this endpoint is called directly without explicit dates.
+        if ($request->filled('date') && ! $request->filled('from_date') && ! $request->filled('to_date')) {
+            $today = Carbon::today();
+            [$from, $to] = match ($request->input('date')) {
+                'today' => [$today->copy(), $today->copy()],
+                'yesterday' => [$today->copy()->subDay(), $today->copy()->subDay()],
+                'week', '7d' => [$today->copy()->subDays(7), $today->copy()],
+                'month', '30d' => [$today->copy()->subDays(30), $today->copy()],
+                'this_month' => [$today->copy()->startOfMonth(), $today->copy()],
+                'prev_month', 'last_month' => [$today->copy()->subMonthNoOverflow()->startOfMonth(), $today->copy()->subMonthNoOverflow()->endOfMonth()],
+                'this_year' => [$today->copy()->startOfYear(), $today->copy()],
+            };
+            $request->merge(['from_date' => $from->toDateString(), 'to_date' => $to->toDateString()]);
+        }
+    }
+
+    private function applyRegisterPaymentFilter($query, Request $request): void
+    {
+        $request->validate(['payment_status' => ['nullable', 'string', function ($attribute, $value, $fail) {
+            if (array_diff(array_map('trim', explode(',', $value)), ['paid', 'unpaid', 'partially_paid', 'refunded', 'partially_refunded', 'cancelled', 'no_invoice'])) {
+                $fail('The selected payment status is invalid.');
+            }
+        }]]);
+        // Read-only payment filtering follows completed payments, including legacy invoices with stale status.
+        if ($request->filled('payment_status')) {
+            $paymentStatuses = array_values(array_intersect(
+                array_map('trim', explode(',', $request->input('payment_status'))),
+                ['paid', 'unpaid', 'partially_paid', 'refunded', 'partially_refunded', 'cancelled', 'no_invoice']
+            ));
+            $query->where(function ($paymentQuery) use ($paymentStatuses) {
+                $invoiceStatuses = array_values(array_diff($paymentStatuses, ['no_invoice']));
+                if ($invoiceStatuses) {
+                    $paymentQuery->whereHas('invoice', fn ($invoice) => $invoice->wherePaymentStatusIn($invoiceStatuses));
+                }
+                if (in_array('no_invoice', $paymentStatuses, true)) {
+                    $method = $invoiceStatuses ? 'orWhereDoesntHave' : 'whereDoesntHave';
+                    $paymentQuery->$method('invoice');
+                }
+                if (! $paymentStatuses) {
+                    $paymentQuery->whereRaw('1 = 0');
+                }
+            });
+        }
+    }
+
+    private function applyRegisterStatusFilter($query, Request $request): void
+    {
+        if ($request->input('status') === '__no_status_selected__') {
+            $query->whereRaw('1 = 0');
+        } elseif ($request->filled('status')) {
+            $requestedStatuses = array_filter(array_map('trim', explode(',', $request->status)));
+            $hasFutureOrder = in_array('future_order', $requestedStatuses, true);
+            $hasPending = in_array('pending', $requestedStatuses, true);
+            $hasUnfulfillable = in_array('unfulfillable', $requestedStatuses, true);
+            $hasDeliveryAttempted = in_array('delivery_attempted', $requestedStatuses, true);
+            $hasDispatched = in_array('dispatched', $requestedStatuses, true);
+            $hasReturnRequested = in_array('return_requested', $requestedStatuses, true);
+            $hasReturned = in_array('returned', $requestedStatuses, true);
+
+            $realStatuses = array_values(array_filter($requestedStatuses, fn ($s) => ! in_array($s, ['future_order', 'pending', 'unfulfillable', 'delivery_attempted', 'dispatched', 'return_requested', 'returned'])));
+
+            $query->where(function ($q) use ($hasFutureOrder, $hasPending, $hasUnfulfillable, $realStatuses, $hasDispatched, $hasDeliveryAttempted, $hasReturnRequested, $hasReturned) {
+                $first = true;
+
+                if ($hasFutureOrder) {
+                    $q->where('status', 'future_order');
+                    $first = false;
+                }
+
+                if ($hasPending) {
+                    $method = $first ? 'where' : 'orWhere';
+                    $q->$method(function ($sq) {
+                        $sq->where('status', 'pending')
+                            ->whereDoesntHave('items', function ($itemQuery) {
+                                $itemQuery->leftJoin('stocks', function ($join) {
+                                    $join->on('order_items.product_id', '=', 'stocks.product_id')
+                                        ->whereColumn('stocks.warehouse_id', 'orders.warehouse_id');
+                                })->where(function ($sub) {
+                                    $sub->whereNull('stocks.id')
+                                        ->orWhereRaw('order_items.quantity > (stocks.quantity - stocks.reserved_qty)');
+                                });
+                            });
+                    });
+                    $first = false;
+                }
+
+                if ($hasUnfulfillable) {
+                    $method = $first ? 'where' : 'orWhere';
+                    $q->$method(function ($sq) {
+                        $sq->where('status', 'pending')
+                            ->whereHas('items', function ($itemQuery) {
+                                $itemQuery->leftJoin('stocks', function ($join) {
+                                    $join->on('order_items.product_id', '=', 'stocks.product_id')
+                                        ->whereColumn('stocks.warehouse_id', 'orders.warehouse_id');
+                                })->where(function ($sub) {
+                                    $sub->whereNull('stocks.id')
+                                        ->orWhereRaw('order_items.quantity > (stocks.quantity - stocks.reserved_qty)');
+                                });
+                            });
+                    });
+                    $first = false;
+                }
+
+                if ($hasDispatched) {
+                    $method = $first ? 'where' : 'orWhere';
+                    $q->$method(function ($sq) {
+                        $sq->whereIn('status', ['dispatched'])
+                            ->whereDoesntHave('shipments', function ($ssq) {
+                                $ssq->where('delivery_attempts', '>', 0);
+                            });
+                    });
+                    $first = false;
+                }
+
+                if ($hasDeliveryAttempted) {
+                    $method = $first ? 'where' : 'orWhere';
+                    $q->$method(function ($sq) {
+                        $sq->whereIn('status', ['dispatched'])
+                            ->whereHas('shipments', function ($ssq) {
+                                $ssq->where('delivery_attempts', '>', 0);
+                            });
+                    });
+                    $first = false;
+                }
+
+                if ($hasReturnRequested) {
+                    $method = $first ? 'where' : 'orWhere';
+                    $q->$method(function ($sq) {
+                        $sq->whereHas('orderReturns', function ($returnQuery) {
+                            $returnQuery->whereNotIn('status', ['completed', 'rejected'])
+                                ->whereNotExists(function ($newerReturn) {
+                                    $newerReturn->select(DB::raw(1))
+                                        ->from('order_returns as newer_order_returns')
+                                        ->whereColumn('newer_order_returns.order_id', 'order_returns.order_id')
+                                        ->whereColumn('newer_order_returns.id', '>', 'order_returns.id');
+                                });
+                        });
+                    });
+                    $first = false;
+                }
+
+                if ($hasReturned) {
+                    $method = $first ? 'where' : 'orWhere';
+                    $q->$method(function ($sq) {
+                        $sq->whereHas('orderReturns', function ($returnQuery) {
+                            $returnQuery->where('status', 'completed')
+                                ->whereNotExists(function ($newerReturn) {
+                                    $newerReturn->select(DB::raw(1))
+                                        ->from('order_returns as newer_order_returns')
+                                        ->whereColumn('newer_order_returns.order_id', 'order_returns.order_id')
+                                        ->whereColumn('newer_order_returns.id', '>', 'order_returns.id');
+                                });
+                        })->orWhere(function ($legacyReturned) {
+                            $legacyReturned->where('orders.status', 'returned')
+                                ->where(function ($noActiveReturn) {
+                                    $noActiveReturn->whereDoesntHave('orderReturns')
+                                        ->orWhereHas('orderReturns', function ($returnQuery) {
+                                            $returnQuery->where('status', 'rejected')
+                                                ->whereNotExists(function ($newerReturn) {
+                                                    $newerReturn->select(DB::raw(1))
+                                                        ->from('order_returns as newer_order_returns')
+                                                        ->whereColumn('newer_order_returns.order_id', 'order_returns.order_id')
+                                                        ->whereColumn('newer_order_returns.id', '>', 'order_returns.id');
+                                                });
+                                        });
+                                });
+                        });
+                    });
+                    $first = false;
+                }
+
+                if (! empty($realStatuses)) {
+                    $method = $first ? 'whereIn' : 'orWhereIn';
+                    $q->$method('status', $realStatuses);
+                }
+            });
+        }
+    }
+
+    private function decorateRegisterStock(Collection $orders): void
+    {
+        $productWarehousePairs = [];
+        foreach ($orders as $order) {
+            if ($order->status === 'pending') {
+                foreach ($order->items as $item) {
+                    if ($order->warehouse_id) {
+                        $productWarehousePairs[] = [$item->product_id, $order->warehouse_id];
+                    }
+                }
+            }
+        }
+
+        if (! empty($productWarehousePairs)) {
+            $productIds = array_unique(array_column($productWarehousePairs, 0));
+            $warehouseIds = array_unique(array_column($productWarehousePairs, 1));
+
+            $stocks = Stock::whereIn('product_id', $productIds)
+                ->whereIn('warehouse_id', $warehouseIds)
+                ->get()
+                ->keyBy(function ($stock) {
+                    return $stock->product_id.'_'.$stock->warehouse_id;
+                });
+
+            foreach ($orders as $order) {
+                if ($order->status === 'pending') {
+                    $order->is_unfulfillable = false;
+                    foreach ($order->items as $item) {
+                        if ($order->warehouse_id) {
+                            $key = $item->product_id.'_'.$order->warehouse_id;
+                            $stock = $stocks->get($key);
+                            $available = $stock ? ($stock->quantity - $stock->reserved_qty) : 0;
+                            if ($item->quantity > $available) {
+                                $item->is_out_of_stock = true;
+                                $item->available_stock = $available;
+                                $order->is_unfulfillable = true;
+                            } else {
+                                $item->is_out_of_stock = false;
+                                $item->available_stock = $available;
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 
     private function visibleCustomers(): \Illuminate\Database\Eloquent\Builder
@@ -1488,6 +1540,7 @@ class OrderController extends Controller implements HasMiddleware
             'office:id,team_id,name,code',
             'party',
             'warehouse',
+            'invoice' => fn ($q) => $q->select('invoices.*')->withPaymentStatus(),
             'invoice.payments',
             'items.product',
             'shipments.events',
@@ -1508,6 +1561,7 @@ class OrderController extends Controller implements HasMiddleware
 
         $order = $query->findOrFail($id);
         app(\App\Services\OrderAttribution::class)->attach(new \Illuminate\Database\Eloquent\Collection([$order]));
+        $this->decorateRegisterStock(new Collection([$order]));
 
         if (request()->wantsJson() || request()->ajax()) {
             return response()->json([
@@ -2214,6 +2268,8 @@ class OrderController extends Controller implements HasMiddleware
 
         $user = auth()->user();
         $this->applyOrderActionPermissionScope($query, $user);
+        $this->resolveRegisterDates($request);
+        $this->applyRegisterPaymentFilter($query, $request);
 
         if ($request->filled('search')) {
             $s = trim($request->search);
@@ -2228,86 +2284,7 @@ class OrderController extends Controller implements HasMiddleware
             });
         }
 
-        if ($request->filled('status')) {
-            $requestedStatuses = array_filter(array_map('trim', explode(',', $request->status)));
-            $hasFutureOrder = in_array('future_order', $requestedStatuses, true);
-            $hasPending = in_array('pending', $requestedStatuses, true);
-            $hasUnfulfillable = in_array('unfulfillable', $requestedStatuses, true);
-            $hasDeliveryAttempted = in_array('delivery_attempted', $requestedStatuses, true);
-            $hasDispatched = in_array('dispatched', $requestedStatuses, true);
-
-            $realStatuses = array_values(array_filter($requestedStatuses, fn ($s) => ! in_array($s, ['future_order', 'pending', 'unfulfillable', 'delivery_attempted', 'dispatched'])));
-
-            $query->where(function ($q) use ($hasFutureOrder, $hasPending, $hasUnfulfillable, $realStatuses, $hasDispatched, $hasDeliveryAttempted) {
-                $first = true;
-
-                if ($hasFutureOrder) {
-                    $q->where('status', 'future_order');
-                    $first = false;
-                }
-
-                if ($hasPending) {
-                    $method = $first ? 'where' : 'orWhere';
-                    $q->$method(function ($sq) {
-                        $sq->where('status', 'pending')
-                            ->whereDoesntHave('items', function ($itemQuery) {
-                                $itemQuery->leftJoin('stocks', function ($join) {
-                                    $join->on('order_items.product_id', '=', 'stocks.product_id')
-                                        ->whereColumn('stocks.warehouse_id', 'orders.warehouse_id');
-                                })->where(function ($sub) {
-                                    $sub->whereNull('stocks.id')
-                                        ->orWhereRaw('order_items.quantity > (stocks.quantity - stocks.reserved_qty)');
-                                });
-                            });
-                    });
-                    $first = false;
-                }
-
-                if ($hasUnfulfillable) {
-                    $method = $first ? 'where' : 'orWhere';
-                    $q->$method(function ($sq) {
-                        $sq->where('status', 'pending')
-                            ->whereHas('items', function ($itemQuery) {
-                                $itemQuery->leftJoin('stocks', function ($join) {
-                                    $join->on('order_items.product_id', '=', 'stocks.product_id')
-                                        ->whereColumn('stocks.warehouse_id', 'orders.warehouse_id');
-                                })->where(function ($sub) {
-                                    $sub->whereNull('stocks.id')
-                                        ->orWhereRaw('order_items.quantity > (stocks.quantity - stocks.reserved_qty)');
-                                });
-                            });
-                    });
-                    $first = false;
-                }
-
-                if ($hasDispatched) {
-                    $method = $first ? 'where' : 'orWhere';
-                    $q->$method(function ($sq) {
-                        $sq->whereIn('status', ['dispatched'])
-                            ->whereDoesntHave('shipments', function ($ssq) {
-                                $ssq->where('delivery_attempts', '>', 0);
-                            });
-                    });
-                    $first = false;
-                }
-
-                if ($hasDeliveryAttempted) {
-                    $method = $first ? 'where' : 'orWhere';
-                    $q->$method(function ($sq) {
-                        $sq->whereIn('status', ['dispatched'])
-                            ->whereHas('shipments', function ($ssq) {
-                                $ssq->where('delivery_attempts', '>', 0);
-                            });
-                    });
-                    $first = false;
-                }
-
-                if (! empty($realStatuses)) {
-                    $method = $first ? 'whereIn' : 'orWhereIn';
-                    $q->$method('status', $realStatuses);
-                }
-            });
-        }
+        $this->applyRegisterStatusFilter($query, $request);
 
         if ($request->filled('product')) {
             $productIds = array_filter(array_map('intval', explode(',', $request->product)));

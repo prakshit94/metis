@@ -2300,7 +2300,11 @@ document.addEventListener('alpine:init', () => {
       window.open(
         `/admin/orders/export?${new URLSearchParams({
           search: this.searchQuery,
-          status: this.statusFilter.length ? this.statusFilter.join(',') : '',
+          status: this.statusFilter.length ? this.statusFilter.join(',') : '__no_status_selected__',
+          payment_status: this.paymentStatusFilter.join(','),
+          date: this.dateFilter,
+          dispatch_from_date: this.dispatchFromDate,
+          dispatch_to_date: this.dispatchToDate,
           product: this.productFilter ? this.productFilter.join(',') : '',
           fulfillment: this.fulfillmentFilter,
           state: this.stateFilter.join(','),

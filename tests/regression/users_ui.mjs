@@ -171,3 +171,15 @@ assert.equal(requests.at(-1).body.has('roles[]'),false);
 activeForm.resetForm();
 assert.equal(activeForm.form.office_id,'');assert.equal(activeForm.currentOffice,null);
 console.log('PASS: office assignment is preserved on edit, explicit clearing needs no role rewrite, and modal reset removes stale office state');
+
+const bothChannels = activeTable._mapUser({ ...sourceUser, is_online: true, active_web_sessions: 1, active_mobile_sessions: 2, last_login_at: '2026-12-08T09:00:00Z', device_type: 'Mobile' });
+assert.equal(bothChannels.activeLoginSources.length, 2);
+assert.equal(bothChannels.activeLoginSources[0].label, 'Web');
+assert.equal(bothChannels.activeLoginSources[1].label, 'Mobile');
+assert.equal(bothChannels.activeLoginSources[1].count, 2);
+assert.equal(bothChannels.loginSource, 'Mobile');
+assert.equal(bothChannels.presenceSourceIcon, 'bi-pc-display');
+assert.match(bothChannels.presenceLabel, /Web.*Mobile/);
+assert.equal(activeTable._mapUser({ ...sourceUser, active_mobile_sessions: 1 }).activeLoginSources[0].label, 'Mobile');
+assert.equal(activeTable._mapUser(sourceUser).activeLoginSources.length, 0);
+console.log('Concurrent web/mobile display checks passed.');

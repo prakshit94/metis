@@ -1,0 +1,156 @@
+<?php
+
+require __DIR__.'/bootstrap.php';
+use App\Modules\Trips\Controllers\TripController;
+use App\Modules\Trips\Controllers\TripOptionController;
+use App\Modules\Trips\Models\Trip;
+use App\Modules\Trips\Models\TripOption;
+use App\Modules\Trips\Services\TripCustomers;
+use App\Modules\Trips\Services\TripDistance;
+use App\Modules\Users\Models\Permission;
+use App\Modules\Users\Models\User;
+use Database\Seeders\TripPermissionsSeeder;
+use Illuminate\Contracts\Http\Kernel;
+use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Symfony\Component\HttpKernel\Exception\HttpException;
+
+Artisan::call('migrate', ['--force' => true]);
+Artisan::call('db:seed', ['--class' => TripPermissionsSeeder::class, '--force' => true]);
+$a = User::forceCreate(['name' => 'Catalog employee', 'email' => 'trip-catalog-owner@example.invalid', 'password' => bcrypt('test')]);
+$b = User::forceCreate(['name' => 'Catalog reviewer', 'email' => 'trip-catalog-reviewer@example.invalid', 'password' => bcrypt('test')]);
+$a->givePermissionTo('trips-use');
+$b->givePermissionTo(['trips-use', 'trips-view-team', 'trips-approve']);
+auth()->setUser($a);
+$c = app(TripController::class);
+$o = app(TripOptionController::class);
+function blocked(Closure $fn, string $label): void
+{
+    try {
+        $fn();
+    } catch (HttpException $e) {
+        check(in_array($e->getStatusCode(), [403, 404]), $label);
+
+        return;
+    }throw new RuntimeException('FAIL: '.$label);
+}
+blocked(fn () => $o->store(requestFor(['kind' => 'vehicle', 'name' => 'Van'])), 'ordinary employee cannot manage catalogs');
+$a->givePermissionTo('trips-manage-settings');
+$a->unsetRelation('permissions');
+$new = $o->store(requestFor(['kind' => 'vehicle', 'name' => 'Test van', 'description' => 'Fleet van', 'sort_order' => 10]))->getData()->data;
+$vehicle = TripOption::findOrFail($new->id);
+check($vehicle->name === 'Test van', 'vehicle type creation works');
+invalid(fn () => $o->store(requestFor(['kind' => 'vehicle', 'name' => 'Test van'])), 'duplicate catalog entries rejected');
+invalid(fn () => $o->update(requestFor(['kind' => 'purpose', 'name' => 'Moved van']), $vehicle), 'catalog kind cannot be changed');
+$o->update(requestFor(['kind' => 'vehicle', 'name' => 'Test van revised', 'is_active' => false]), $vehicle);
+check(! collect($o->index(requestFor([], 'GET'))['data'])->contains('id', $vehicle->id), 'inactive options hidden from start selectors');
+$o->update(requestFor(['kind' => 'vehicle', 'name' => 'Test van revised', 'is_active' => true]), $vehicle);
+$purpose = TripOption::where('kind', 'purpose')->where('name', 'Customer visit')->firstOrFail();
+$at = now()->subHour()->startOfSecond();
+$payload = ['client_id' => (string) Str::uuid(), 'started_at' => $at->copy()->utc()->toIso8601String(), 'purpose_id' => $purpose->id, 'vehicle_type_id' => $vehicle->id, 'vehicle_registration' => 'TEST-001', 'start_odometer_km' => 100];
+$party = fn ($fields) => DB::table('parties')->insertGetId($fields + ['type' => 'customer', 'firstname' => 'Visit person', 'is_active' => true, 'created_by' => $a->id]);
+$one = $party(['firstname' => 'Owned customer']);
+$two = $party(['firstname' => 'Business contact', 'company_name' => 'Example business']);
+$other = $party(['firstname' => 'Private customer', 'created_by' => $b->id]);
+$inactive = $party(['firstname' => 'Inactive', 'is_active' => false]);
+$supplier = $party(['firstname' => 'Supplier', 'type' => 'supplier']);
+blocked(fn () => $c->customers(requestFor([], 'GET'), app(TripCustomers::class)), 'trip permission alone does not expose customer records');
+Permission::findOrCreate('customer-view', 'web');
+$a->givePermissionTo('customer-view');
+$a->unsetRelation('permissions');
+$results = $c->customers(requestFor([], 'GET'), app(TripCustomers::class));
+check($results->getCollection()->pluck('id')->sort()->values()->all() === collect([$one, $two])->sort()->values()->all(), 'picker respects ownership, customer type and active status');
+check($c->customers(requestFor(['type' => 'business'], 'GET'), app(TripCustomers::class))->total() === 1, 'business-only picker filter works');
+check($c->customers(requestFor(['search' => 'Example business'], 'GET'), app(TripCustomers::class))->total() === 1, 'customer search matches business name');
+invalid(fn () => $c->store(requestFor($payload + ['customer_ids' => [$other]])), 'inaccessible customers cannot be attached');
+invalid(fn () => $c->store(requestFor($payload + ['customer_ids' => [$one, $one]])), 'duplicate customer selections rejected');
+invalid(fn () => $c->store(requestFor(array_replace($payload, ['purpose_id' => $vehicle->id]))), 'wrong catalog kind rejected');
+$created = $c->store(requestFor($payload + ['customer_ids' => [$one, $two]]))->getData()->data;
+$trip = Trip::findOrFail($created->id);
+check($created->approval_status === 'draft' && $created->status === 'active', 'start response includes authoritative workflow defaults');
+check($trip->visits()->count() === 2 && $trip->purpose === 'Customer visit' && $trip->vehicle_type_name === 'Test van revised', 'start links multiple customers and selected catalogs');
+$o->update(requestFor(['kind' => 'vehicle', 'name' => 'Renamed van', 'is_active' => true]), $vehicle);
+DB::table('parties')->where('id', $two)->update(['company_name' => 'Renamed business']);
+check($trip->fresh()->vehicle_type_name === 'Test van revised' && $trip->visits()->where('party_id', $two)->first()->business_name === 'Example business', 'historical vehicle and customer labels remain unchanged');
+$o->destroy(requestFor([], 'DELETE'), $vehicle);
+check($trip->fresh()->vehicle_type_id === $vehicle->id && TripOption::find($vehicle->id) === null, 'archiving a vehicle keeps trip history');
+$o->restore(requestFor([]), $vehicle->id);
+check(TripOption::find($vehicle->id) !== null, 'archived catalog entry can be restored');
+$visit = $trip->visits()->first();
+$c->visit(requestFor(['status' => 'visited', 'notes' => 'Met customer']), $trip, $visit);
+check($visit->fresh()->status === 'visited' && $visit->fresh()->visited_at !== null, 'employee can record customer visit outcome');
+invalid(fn () => $c->submit(requestFor([]), $trip), 'active trip cannot be submitted for approval');
+$c->end(requestFor(['ended_at' => now()->startOfSecond()->toIso8601String(), 'end_odometer_km' => 120]), $trip);
+$trip->refresh();
+$c->submit(requestFor(['note' => 'All visits complete']), $trip);
+$trip->refresh();
+$c->submit(requestFor([]), $trip);
+check($trip->approval_status === 'pending' && $trip->approval_version === 1 && $trip->reviews()->count() === 1, 'completed trip submission is idempotent and audited');
+invalid(fn () => $c->visit(requestFor(['status' => 'skipped']), $trip, $visit), 'submitted visits are locked');
+$log = ['client_id' => (string) Str::uuid(), 'event' => 'location', 'recorded_at' => $at->copy()->addMinute()->toIso8601String(), 'latitude' => 19, 'longitude' => 72, 'accuracy_m' => 5];
+invalid(fn () => $c->logs(requestFor(['logs' => [$log]]), $trip), 'pending trip telemetry is locked');
+$tmp = sys_get_temp_dir().'/trip-review-photo-'.bin2hex(random_bytes(3));
+mkdir($tmp);
+config(['filesystems.disks.local.root' => $tmp]);
+Storage::forgetDisk('local');
+register_shutdown_function(fn () => File::deleteDirectory($tmp));
+$file = $tmp.'/photo.png';
+file_put_contents($file, base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jGZkAAAAASUVORK5CYII='));
+$r = requestFor(['kind' => 'end']);
+$r->files->set('photo', new UploadedFile($file, 'photo.png', 'image/png', null, true));
+invalid(fn () => $c->photo($r, $trip), 'pending trip photos are locked');
+check(Storage::disk('local')->allFiles('employee-trips') === [], 'rejected evidence upload cleans up private file');
+$a->givePermissionTo('trips-approve');
+$a->unsetRelation('permissions');
+blocked(fn () => $c->review(requestFor(['approval_version' => 1, 'decision' => 'approved']), $trip), 'self-approval forbidden even with approval permission');
+auth()->setUser($b);
+invalid(fn () => $c->review(requestFor(['approval_version' => 1, 'decision' => 'rejected']), $trip), 'rejection needs a reason');
+$c->review(requestFor(['approval_version' => 1, 'decision' => 'rejected', 'note' => 'Add missing GPS log']), $trip);
+$trip->refresh();
+check($trip->approval_status === 'rejected' && $trip->reviewed_by === $b->id, 'authorized reviewer can reject with audit details');
+auth()->setUser($a);
+check($c->logs(requestFor(['logs' => [$log]]), $trip)['accepted'] === 1, 'rejected trip accepts corrected offline evidence');
+$c->submit(requestFor(['note' => 'GPS synced']), $trip);
+$trip->refresh();
+auth()->setUser($b);
+invalid(fn () => $c->review(requestFor(['approval_version' => 1, 'decision' => 'approved']), $trip), 'stale review cannot approve a resubmitted round');
+$c->review(requestFor(['approval_version' => 2, 'decision' => 'approved', 'note' => 'Reviewed']), $trip);
+$trip->refresh();
+check($trip->approval_status === 'approved' && $trip->reviews()->count() === 4, 'approval and every submission/rejection are retained in history');
+invalid(fn () => $c->review(requestFor(['approval_version' => 2, 'decision' => 'rejected', 'note' => 'Late change']), $trip), 'completed decision cannot be overwritten');
+auth()->setUser($a);
+invalid(fn () => $c->submit(requestFor([]), $trip), 'approved trip cannot be resubmitted');
+invalid(fn () => $c->logs(requestFor(['logs' => [$log]]), $trip), 'approved trip evidence remains immutable');
+$result = $c->index(requestFor(['search' => 'Example business', 'approval_status' => 'approved'], 'GET'));
+check($result->getCollection()->contains('id', $trip->id), 'trip register searches saved customer/business labels and approval state');
+$detail = $c->show(requestFor([], 'GET'), $trip, app(TripDistance::class));
+check($detail['data']->reviews->count() === 4 && $detail['data']->visits->count() === 2, 'trip detail exposes all visits and approval history');
+// API routes must select the catalogs endpoint before the dynamic trip binding.
+auth()->forgetGuards();
+$token = $a->createToken('catalog-api-test')->plainTextToken;
+$kernel = app(Kernel::class);
+foreach (['/api/trips/options', '/api/trips/customers?type=business'] as $uri) {
+    $r = Request::create($uri, 'GET', [], [], [], ['HTTP_ACCEPT' => 'application/json', 'HTTP_AUTHORIZATION' => 'Bearer '.$token]);
+    $response = $kernel->handle($r);
+    check($response->getStatusCode() === 200, 'authenticated endpoint resolves '.$uri);
+    $kernel->terminate($r, $response);
+    auth()->forgetGuards();
+}
+if ($preview = getenv('METIS_TRIP_CATALOG_PREVIEW')) {
+    auth()->guard('web')->setUser($a);
+    $request = requestFor([], 'GET');
+    $request->setLaravelSession(app('session')->driver());
+    app()->instance('request', $request);
+    $compiled = sys_get_temp_dir().'/trip-catalog-compiled-'.bin2hex(random_bytes(3));
+    mkdir($compiled,0700,true);
+    (new ReflectionProperty(app('blade.compiler'),'cachePath'))->setValue(app('blade.compiler'),$compiled);
+    register_shutdown_function(fn () => File::deleteDirectory($compiled));
+    file_put_contents($preview,view('trips.index')->render());
+    file_put_contents($preview.'.settings.html',view('trips.settings')->render());
+    check(true,'trip register and settings render with application layout');
+}

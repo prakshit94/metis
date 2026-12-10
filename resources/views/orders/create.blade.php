@@ -4348,11 +4348,12 @@ mapOrder(o) {
                 // Always prefer freshly-fetched product data (with correct warehouse stock)
                 // over the stale _product from the initial order load.
                 let p = this.products.find(prod => String(prod.id) === String(item.id)) || missingProducts.find(prod => String(prod.id) === String(item.id));
+                // A missing fresh record may have been disabled or removed.
+                // Never retain eligibility from a previous warehouse snapshot.
                 if (!p) {
-                    p = item._product;
+                    item.quantity = 0;
+                    return item;
                 }
-                
-                if (!p) return item;
 
                 if (!this.isSkuEnabled(p)) {
                     item.quantity = 0;

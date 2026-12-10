@@ -129,5 +129,17 @@ $other->createToken('expired-fixture', ['*'], now()->subMinute());
 [$status, $data] = directoryHttp('GET', '/api/users/'.$other->id, $rootToken);
 [$status, $listing] = directoryHttp('GET', '/api/users?search=changed@example.invalid', $rootToken);
 check($status === 200 && $listing['data'][0]['is_online'] === false, 'expired mobile tokens do not mark the directory user online');
+// Presence must report each login channel without changing session policy.
+DB::table('sessions')->insert(['id'=>'directory-web-fixture', 'user_id'=>$other->id, 'ip_address'=>'127.0.0.1', 'user_agent'=>'Regression web', 'payload'=>'', 'last_activity'=>time()]);
+$mobilePresenceToken = $other->createToken('mobile-presence-fixture', ['*'], now()->addHour());
+[$status, $listing] = directoryHttp('GET', '/api/users?search=changed@example.invalid', $rootToken);
+$presence = $listing['data'][0];
+check($status===200 && $presence['is_online'] && $presence['active_web_sessions']===1 && $presence['active_mobile_sessions']===1, 'directory exposes concurrent web and mobile sessions independently');
+DB::table('sessions')->where('id','directory-web-fixture')->update(['last_activity'=>now()->subMinutes(16)->timestamp]);
+[$status, $listing] = directoryHttp('GET', '/api/users?search=changed@example.invalid', $rootToken);
+check($listing['data'][0]['active_web_sessions']===0 && $listing['data'][0]['active_mobile_sessions']===1 && $listing['data'][0]['is_online'], 'stale web session does not hide an active mobile session');
+$mobilePresenceToken->accessToken->delete();
+[$status, $listing] = directoryHttp('GET', '/api/users?search=changed@example.invalid', $rootToken);
+check(!$listing['data'][0]['is_online'] && $listing['data'][0]['active_mobile_sessions']===0, 'revoked mobile and stale web sessions are not shown active');
 require __DIR__.'/users_two_factor_policy.php';
 echo "Users directory regression checks complete.\n";
