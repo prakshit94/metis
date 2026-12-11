@@ -582,12 +582,12 @@
                                     
                                     <div class="row g-4">
                                         <div class="col-md-6">
-                                            <label class="form-label fw-medium text-muted small">SKU <span class="text-danger" x-show="form.is_sku_enabled">*</span></label>
+                                            <label class="form-label fw-medium text-muted small">SKU <span class="text-danger" x-show="!isAutomaticSku">*</span></label>
                                             <div class="input-group">
-                                                <input type="text" class="form-control shadow-none border-secondary border-opacity-25" x-model="form.sku" :disabled="!form.is_sku_enabled" :required="form.is_sku_enabled" placeholder="SKU Code">
+                                                <input type="text" class="form-control shadow-none border-secondary border-opacity-25" x-model="form.sku" :disabled="isAutomaticSku" :required="!isAutomaticSku" placeholder="SKU Code">
                                                 <div class="input-group-text bg-body-secondary border-start-0 border-secondary border-opacity-25">
                                                     <div class="form-check form-switch m-0">
-                                                        <input class="form-check-input border-secondary border-opacity-25 shadow-none" type="checkbox" role="switch" :checked="!form.is_sku_enabled" @change="form.is_sku_enabled = !$event.target.checked" id="skuEnabledToggle">
+                                                        <input class="form-check-input border-secondary border-opacity-25 shadow-none" type="checkbox" role="switch" :checked="isAutomaticSku" @change="setAutomaticSku($event.target.checked)" id="skuEnabledToggle">
                                                         <label class="form-check-label small fw-medium ms-1" for="skuEnabledToggle" style="margin-top: 2px;">Auto</label>
                                                     </div>
                                                 </div>

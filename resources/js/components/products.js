@@ -1400,6 +1400,7 @@ document.addEventListener('alpine:init', () => {
       expiry_tracking: false,
       storefront_visible: false, is_featured: false, min_order_qty: 1, max_order_qty: 1000,
       is_sku_enabled: true,
+      auto_generate_sku: false,
       description: '',
       application_instructions: '',
       status: 'published',
@@ -1411,6 +1412,15 @@ document.addEventListener('alpine:init', () => {
       warehouse_is_sku_enabled: null,
     },
     activeTab: 'general',
+    get isAutomaticSku() {
+      // New-product code generation must not change availability.
+      // Preserve the existing edit flow and its saved settings.
+      return this.editingProductId === null ? Boolean(this.form.auto_generate_sku) : !this.form.is_sku_enabled;
+    },
+    setAutomaticSku(enabled) {
+      if (this.editingProductId === null) this.form.auto_generate_sku = enabled;
+      else this.form.is_sku_enabled = !enabled;
+    },
     saving: false,
 
     resetForm() {
@@ -1450,6 +1460,7 @@ document.addEventListener('alpine:init', () => {
         expiry_tracking: false,
         storefront_visible: false, is_featured: false, min_order_qty: 1, max_order_qty: 1000,
       is_sku_enabled: true,
+        auto_generate_sku: false,
         description: '',
         application_instructions: '',
         status: 'published',
@@ -1608,7 +1619,7 @@ document.addEventListener('alpine:init', () => {
         return;
       }
 
-      if (!this.form.is_sku_enabled && !this.form.sku) {
+      if (this.isAutomaticSku && !this.form.sku) {
         const prefix = this.form.name
           ? String(this.form.name)
               .substring(0, 3)
