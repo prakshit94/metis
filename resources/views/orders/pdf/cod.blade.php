@@ -132,8 +132,7 @@
     <div class="wrapper">
         <!-- Prominent Brand Header -->
         <div class="brand-header">
-            <div class="brand-name">KRUSHIFY AGRO</div>
-            <div class="brand-subtitle">Krushify Agro Pvt. Ltd.</div>
+            <div class="brand-name">{{ mb_strtoupper($order->warehouse?->company_name ?: 'KRUSHIFY AGRO') }}</div>
         </div>
 
         <!-- COD & Pincode Header -->
