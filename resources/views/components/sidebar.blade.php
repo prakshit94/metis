@@ -1,5 +1,20 @@
 @php
     $current = request()->route() ? request()->route()->getName() : 'dashboard';
+
+    // Detail and editor pages belong to the same navigation item as their list.
+    foreach ([
+        'customers.' => 'customers',
+        'orders.' => 'orders',
+        'invoices.' => 'invoices.index',
+        'payments.' => 'payments.index',
+        'returns.' => 'returns.index',
+        'targets.' => 'targets.index',
+    ] as $prefix => $destination) {
+        if (Str::startsWith($current ?? '', $prefix)) {
+            $current = $destination;
+            break;
+        }
+    }
 @endphp
 
 <!-- Sidebar -->
@@ -813,6 +828,17 @@
 #admin-sidebar .sidebar-nav .nav-submenu { margin-left: .5rem; padding-left: .625rem; margin-bottom: .75rem; }
 #admin-sidebar .sidebar-nav .nav-submenu > .nav-item::before { left: -.625rem; width: .4rem; }
 #admin-sidebar .sidebar-nav .nav-submenu .nav-link { padding-block: .5rem !important; }
+#admin-sidebar .sidebar-nav .nav-submenu .nav-link.active,
+#admin-sidebar .sidebar-nav .nav-submenu .nav-link.active:hover,
+#admin-sidebar .sidebar-nav .nav-submenu .nav-link.active:focus-visible {
+    background: rgba(var(--bs-primary-rgb), .08) !important;
+    color: var(--bs-primary);
+    box-shadow: none;
+}
+#admin-sidebar .sidebar-nav .nav-submenu .nav-link.active > i {
+    color: var(--bs-primary);
+    background: rgba(var(--bs-primary-rgb), .15) !important;
+}
 @media (max-width: 991.98px) {
     #admin-sidebar .sidebar-nav .nav-link { min-height: 44px; }
 }

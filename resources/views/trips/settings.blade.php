@@ -879,7 +879,7 @@
     const url = new URL(location.href);
     url.searchParams.set("kind", k);
     history.replaceState({}, "", url);
-    document.querySelectorAll("#admin-sidebar a[href]").forEach((a) => {
+    document.querySelectorAll("#employeeTripsSubmenu a[href]").forEach((a) => {
       const target = new URL(a.href, location.href);
       if (
         target.pathname === location.pathname &&

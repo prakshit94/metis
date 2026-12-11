@@ -163,6 +163,17 @@
                         { name: 'Departments', path: '{{ route('departments') }}', icon: 'bi bi-diagram-3-fill', group: 'Customers & Users' },
                         @endcan
                         
+                        @canany(['trips-use', 'trips-review-direct-reports'])
+                        { name: 'All Trips', path: '{{ route('trips.index') }}', icon: 'bi bi-geo-alt-fill', group: 'Employee Trips' },
+                        @endcanany
+                        @can('trips-manage-settings')
+                        { name: 'Trip Purposes', path: '{{ route('trips.settings', ['kind' => 'purpose']) }}', icon: 'bi bi-list-task', group: 'Employee Trips' },
+                        { name: 'Vehicle Types', path: '{{ route('trips.settings', ['kind' => 'vehicle']) }}', icon: 'bi bi-truck', group: 'Employee Trips' },
+                        @endcan
+                        @can('trips-manage-maps')
+                        { name: 'Trip Map Settings', path: '{{ route('trips.maps.settings') }}', icon: 'bi bi-map', group: 'Employee Trips' },
+                        @endcan
+
                         @can('attendance-view')
                         { name: 'Attendance', path: '{{ route('attendances') }}', icon: 'bi bi-calendar-check-fill', group: 'Attendance & Leave' },
                         @endcan
