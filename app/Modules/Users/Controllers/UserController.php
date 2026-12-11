@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
+use Laravel\Sanctum\PersonalAccessToken;
 
 /**
  * Full CRUD for Users, including role/permission syncing, account activation
@@ -97,12 +98,14 @@ class UserController extends Controller implements HasMiddleware
         // Resolved via model_has_roles pivot (same table used by allRoles relationship).
         $authUser = $request->user();
         $lobTeamId = $authUser?->lob_team_id;
+        $currentUserId = $authUser->getKey();
+        $currentChannel = $authUser->currentAccessToken() instanceof PersonalAccessToken ? 'mobile' : 'web';
 
         $users = User::query()
             ->select('users.*')
             ->selectRaw(
-                '(EXISTS ('.$activeSessions->toSql().') OR EXISTS ('.$activeTokens->toSql().')) as is_online',
-                [...$activeSessions->getBindings(), ...$activeTokens->getBindings()]
+                '(EXISTS ('.$activeSessions->toSql().') OR EXISTS ('.$activeTokens->toSql().') OR users.id = ?) as is_online',
+                [...$activeSessions->getBindings(), ...$activeTokens->getBindings(), $currentUserId]
             )
             ->selectSub((clone $activeSessions)->select(DB::raw('COUNT(*)')), 'active_web_sessions')
             ->selectSub((clone $activeTokens)->select(DB::raw('COUNT(*)')), 'active_mobile_sessions')
@@ -205,17 +208,24 @@ class UserController extends Controller implements HasMiddleware
 
         $teamMap = Team::get(['id', 'name', 'code'])->keyBy('id');
 
-        $users->getCollection()->transform(function ($user) use ($latestLoginHistories, $teamMap, $security) {
+        $users->getCollection()->transform(function ($user) use ($latestLoginHistories, $teamMap, $security, $currentUserId, $currentChannel) {
             $team = $user->lob_team_id ? $teamMap->get($user->lob_team_id) : null;
             $user->lob_team_name = $team?->name;
             $user->lob_team_code = $team?->code;
             $user->is_online = (bool) $user->getAttribute('is_online');
             $user->active_web_sessions = (int) $user->getAttribute('active_web_sessions');
             $user->active_mobile_sessions = (int) $user->getAttribute('active_mobile_sessions');
+            $user->is_current_user = (string) $user->getKey() === (string) $currentUserId;
+            if ($user->is_current_user) {
+                // This authenticated request is live evidence even before the
+                // session middleware persists it, or with a non-database driver.
+                $column = $currentChannel === 'web' ? 'active_web_sessions' : 'active_mobile_sessions';
+                $user->setAttribute($column, max(1, (int) $user->getAttribute($column)));
+            }
 
             $latestLogin = $latestLoginHistories[$user->id] ?? null;
             $user->last_login_at = $latestLogin ? $latestLogin->attempted_at : null;
-            $user->device_type = $latestLogin ? ucfirst($latestLogin->device_type) : 'Web';
+            $user->device_type = $latestLogin ? ucfirst($latestLogin->device_type) : null;
             $user->setAttribute('is_suspended', $user->isSuspended());
             $factor = $security->get($user->id);
             $user->setAttribute('two_factor_enabled', (bool) $factor?->confirmed_at);

@@ -24,6 +24,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Laravel\Sanctum\PersonalAccessToken;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /**
@@ -404,15 +405,22 @@ class AuthController extends Controller
             $this->recordAttendanceCheckOut($user);
         }
 
-        if ($this->isMobileRequest($request)) {
-            $apiUser?->currentAccessToken()?->delete();
+        $token = $apiUser?->currentAccessToken();
+        if ($token instanceof PersonalAccessToken) {
+            $token->delete();
 
             return response()->json(['message' => 'Logged out successfully.']);
         }
 
         Auth::guard('web')->logout();
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
+        if ($request->hasSession()) {
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+        }
+
+        if ($request->expectsJson() || $request->is('api/*')) {
+            return response()->json(['message' => 'Logged out successfully.']);
+        }
 
         return redirect()->route('login');
     }

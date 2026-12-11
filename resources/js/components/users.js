@@ -32,12 +32,18 @@ async function apiFetch(url, options = {}) {
   const text = await res.text();
   let data;
   try { data = text ? JSON.parse(text) : {}; }
-  catch { throw new Error(res.status === 419 ? 'Your session has expired. Refresh the page and try again.' : 'Unable to read the server response. Please try again.'); }
+  catch {
+    const error = new Error(res.status === 419 ? 'Your session has expired. Refresh the page and try again.' : 'Unable to read the server response. Please try again.');
+    error.status = res.status;
+    throw error;
+  }
 
   if (!res.ok) {
     const validation = data?.errors ? Object.values(data.errors).flat().join(' ') : '';
     const message = validation || data?.message || data?.error || 'Request failed';
-    throw new Error(message);
+    const error = new Error(message);
+    error.status = res.status;
+    throw error;
   }
 
   return data;
@@ -375,6 +381,9 @@ document.addEventListener('alpine:init', () => {
     realActivities: [],
     _activityInterval: null,
     _activityLoading: false,
+    _presenceInterval: null,
+    _presenceLoading: false,
+    _presenceRefreshHandler: null,
 
     // Server-side pagination meta
     currentPage: 1,
@@ -402,6 +411,18 @@ document.addEventListener('alpine:init', () => {
       this._activityInterval = setInterval(() => {
         if (!document.hidden) this.fetchRealActivities();
       }, 15000);
+      this._presenceRefreshHandler = async () => {
+        if (document.hidden || this.isLoading || this._presenceLoading) return;
+        this._presenceLoading = true;
+        try {
+          await this.loadUsers({ background: true });
+        } finally {
+          this._presenceLoading = false;
+        }
+      };
+      this._presenceInterval = setInterval(this._presenceRefreshHandler, 30000);
+      window.addEventListener('focus', this._presenceRefreshHandler);
+      document.addEventListener('visibilitychange', this._presenceRefreshHandler);
       window.addEventListener('pagehide', () => this.destroy(), { once: true });
 
       this._themeObserver = new MutationObserver(() => {
@@ -417,6 +438,16 @@ document.addEventListener('alpine:init', () => {
     },
 
     destroy() {
+      this._usersRequestId = (this._usersRequestId || 0) + 1;
+      if (this._presenceInterval) {
+        clearInterval(this._presenceInterval);
+        this._presenceInterval = null;
+      }
+      if (this._presenceRefreshHandler) {
+        window.removeEventListener('focus', this._presenceRefreshHandler);
+        document.removeEventListener('visibilitychange', this._presenceRefreshHandler);
+        this._presenceRefreshHandler = null;
+      }
       if (this._resizeHandler) {
         window.removeEventListener('resize', this._resizeHandler);
         this._resizeHandler = null;
@@ -461,9 +492,9 @@ document.addEventListener('alpine:init', () => {
     },
 
     // ── API: Load users (server-side filtering / sorting / pagination) ────────
-    async loadUsers() {
+    async loadUsers({ background = false } = {}) {
       const requestId = this._usersRequestId = (this._usersRequestId || 0) + 1;
-      this.isLoading = true;
+      if (!background) this.isLoading = true;
       try {
         const params = new URLSearchParams({
           page: this.currentPage,
@@ -487,7 +518,7 @@ document.addEventListener('alpine:init', () => {
 
         if ((data.current_page ?? 1) > (data.last_page ?? 1)) {
           this.currentPage = data.last_page || 1;
-          await this.loadUsers();
+          await this.loadUsers({ background });
           return;
         }
 
@@ -510,6 +541,12 @@ document.addEventListener('alpine:init', () => {
         });
       } catch (err) {
         if (requestId !== this._usersRequestId) return;
+        if (err.status === 401 || err.status === 419) {
+          window.location.href = '/admin/login';
+          return;
+        }
+        // A failed background refresh must not clear the visible directory.
+        if (background) return;
         this.users = []; this.selectedUsers = [];
         this.totalUsers = 0; this.totalPages = 1;
         this.summary = null;
@@ -540,6 +577,8 @@ document.addEventListener('alpine:init', () => {
       const middleName = u.middle_name ?? fallbackNameParts.middle_name;
       const lastName = u.last_name ?? fallbackNameParts.last_name;
       const displayName = buildFullName(firstName, middleName, lastName) || u.name;
+      const isCurrentUser = Boolean(u.is_current_user);
+      const isOnline = isCurrentUser || Boolean(u.is_online);
       const device = u.last_login_at ? String(u.device_type ?? '').trim().toLowerCase() : '';
       const loginSource = device === 'mobile' ? 'Mobile' : device === 'web' ? 'Web' : 'Unknown';
       const activeLoginSources = [
@@ -548,8 +587,8 @@ document.addEventListener('alpine:init', () => {
       ].filter(source => source.count > 0);
       return {
         activeLoginSources,
-        presenceLabel: activeLoginSources.length ? 'Active on ' + activeLoginSources.map(source => source.label + ' (' + source.count + ')').join(' and ') : (u.is_online ? 'Online' : 'Offline'),
-        presenceSourceIcon: activeLoginSources.length > 1 ? 'bi-pc-display' : (activeLoginSources[0]?.icon || (loginSource === 'Mobile' ? 'bi-phone' : loginSource === 'Web' ? 'bi-laptop' : 'bi-question-circle')),
+        presenceLabel: activeLoginSources.length ? 'Active on ' + activeLoginSources.map(source => source.label + ' (' + source.count + ')').join(' and ') : (isOnline ? 'Online' : 'Offline'),
+        presenceSourceIcon: activeLoginSources.length > 1 ? 'bi-pc-display' : (activeLoginSources[0]?.icon || (isOnline ? 'bi-person-check' : 'bi-wifi-off')),
         employeeIdLabel: String(u.employee_id ?? '').trim() ? 'Emp ID: ' + String(u.employee_id).trim() : 'Sys ID: ' + u.id,
         loginSource,
         loginSourceIcon: loginSource === 'Mobile' ? 'bi-phone' : loginSource === 'Web' ? 'bi-laptop' : 'bi-question-circle',
@@ -589,7 +628,8 @@ document.addEventListener('alpine:init', () => {
         lastActiveDateTime: formatDateTime(u.updated_at),
         joinDate: formatDate(u.created_at),
         created_at: u.created_at,
-        is_online: Boolean(u.is_online),
+        is_current_user: isCurrentUser,
+        is_online: isOnline,
         last_login_at: u.last_login_at ? new Date(u.last_login_at).toLocaleString() : 'Never',
         device_type: u.device_type || 'Unknown',
         address_line_1: u.address_line_1,

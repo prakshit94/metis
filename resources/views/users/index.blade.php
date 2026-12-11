@@ -449,7 +449,7 @@
                                         </thead>
                                         <tbody>
                                             <template x-for="user in paginatedUsers" :key="user.id">
-                                                <tr :class="{ 'table-active': selectedUsers.includes(String(user.id)), 'user-row-active': user.is_online && !user.is_suspended }">
+                                                <tr :class="{ 'table-active': selectedUsers.includes(String(user.id)), 'user-row-active': (user.is_current_user || user.is_online) && !user.is_suspended }">
                                                     <td class="ps-3">
                                                         <input type="checkbox" :aria-label="'Select ' + user.name"
                                                                class="user-select-checkbox"
@@ -474,6 +474,7 @@
                                                             </div>
                                                             <div>
                                                                 <a href="#" class="fw-bold text-decoration-none text-primary d-block mb-1 user-name" @click.prevent="viewUser(user)" x-text="user.name || '—'"></a>
+                                                                <span x-show="user.is_current_user" class="badge bg-primary-subtle text-primary-emphasis mb-1">You</span>
                                                                 <small class="text-muted bg-body-tertiary px-2 py-1 rounded" style="font-size: 0.75rem;"><i class="bi bi-person-badge me-1"></i><span x-text="user.employeeIdLabel"></span></small>
                                                             </div>
                                                         </div>
@@ -544,20 +545,13 @@
                                                                         <span x-show="source.count > 1" x-text="source.count"></span>
                                                                     </span>
                                                                 </template>
-                                                                <span class="user-activity-badge" x-show="!user.activeLoginSources.length"
-                                                                      :class="user.loginSource === 'Mobile' ? 'bg-info-subtle text-info-emphasis border-info-subtle' : user.loginSource === 'Web' ? 'bg-primary-subtle text-primary-emphasis border-primary-subtle' : 'bg-secondary-subtle text-secondary-emphasis border-secondary-subtle'"
-                                                                      title="Source of the latest successful login">
-                                                                    <i class="bi" :class="user.loginSourceIcon" aria-hidden="true"></i>
-                                                                    <span class="visually-hidden">Last login source: </span>
-                                                                    <span x-text="user.loginSource"></span>
-                                                                </span>
                                                             </div>
                                                             <div class="text-body small d-flex align-items-center" title="Last Active">
                                                                 <i class="bi bi-clock-history text-muted me-2"></i> <span x-text="user.lastActive"></span>
                                                             </div>
                                                             <div class="text-muted small d-flex align-items-center" title="Last Login">
                                                                 <i class="bi bi-box-arrow-in-right text-muted me-2"></i> 
-                                                                <span><span class="text-muted">Last login: </span><span x-text="user.last_login_at === 'Never' ? 'Never logged in' : user.last_login_at"></span></span>
+                                                                <span><span class="text-muted">Last login: </span><span x-text="user.last_login_at === 'Never' ? 'Never logged in' : user.last_login_at"></span><span x-show="user.last_login_at !== 'Never'" x-text="' · ' + user.loginSource"></span></span>
                                                             </div>
                                                         </div>
                                                     </td>
@@ -1471,10 +1465,12 @@
     --bs-table-color-state: inherit;
 }
 .user-row-active > td {
+    --bs-table-bg-state: rgba(var(--bs-success-rgb), 0.10);
     background-color: rgba(var(--bs-success-rgb), 0.10) !important;
     transition: background-color 0.2s ease;
 }
 .user-row-active:hover > td {
+    --bs-table-bg-state: rgba(var(--bs-success-rgb), 0.18);
     background-color: rgba(var(--bs-success-rgb), 0.18) !important;
 }
 .user-row-active > td:first-child {
